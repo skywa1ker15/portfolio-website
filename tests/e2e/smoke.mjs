@@ -9,7 +9,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const PORT = 4174;
-const BASE = `http://localhost:${PORT}`;
+const BASE = `http://127.0.0.1:${PORT}`;
 const executablePath = process.env.CHROME_PATH ?? '/usr/bin/google-chrome';
 const viewports = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -17,9 +17,13 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
-  stdio: 'ignore',
-});
+const server = spawn(
+  'npx',
+  ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+  {
+    stdio: 'ignore',
+  },
+);
 const failures = [];
 const check = (ok, message) => {
   console.log(`${ok ? 'pass' : 'FAIL'}  ${message}`);
@@ -34,13 +38,25 @@ try {
     await new Promise((r) => setTimeout(r, 200));
   }
   await mkdir('test-results', { recursive: true });
-  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+  const browser = await chromium.launch({
+    executablePath,
+    args: [
+      '--no-sandbox',
+      '--use-angle=swiftshader',
+      '--enable-unsafe-swiftshader',
+      '--ignore-gpu-blocklist',
+    ],
+  });
 
   for (const vp of viewports) {
     for (const motion of ['no-preference', 'reduce']) {
       const page = await browser.newPage({ viewport: vp, reducedMotion: motion });
       const errors = [];
-      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+      page.on(
+        'console',
+        (m) =>
+          m.type() === 'error' && !/GPU stall|swiftshader/i.test(m.text()) && errors.push(m.text()),
+      );
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(BASE, { waitUntil: 'networkidle' });
       const tag = `${vp.name}/${motion}`;

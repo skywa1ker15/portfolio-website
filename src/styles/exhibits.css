@@ -1,0 +1,395 @@
+/* Project exhibits. Each is a room with its own light (--room), inside one
+   shared grid and type system. */
+
+@layer components {
+  .exhibit {
+    --room: var(--sodium);
+    position: relative;
+    isolation: isolate;
+    padding-top: var(--space-9);
+  }
+  .exhibit__light {
+    position: absolute;
+    z-index: -1;
+    inset: 4rem -30% auto -30%;
+    height: min(60rem, 120vh);
+    background:
+      radial-gradient(
+        closest-side at 60% 40%,
+        color-mix(in oklab, var(--room) 14%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(closest-side, color-mix(in oklab, var(--room) 5%, transparent), transparent);
+    filter: blur(30px);
+    pointer-events: none;
+  }
+
+  .exhibit__head {
+    display: grid;
+    gap: var(--space-4);
+    align-items: end;
+  }
+  @media (min-width: 60rem) {
+    .exhibit__head {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--space-7);
+    }
+    .exhibit__head .status,
+    .exhibit__summary {
+      grid-column: 2;
+    }
+    .exhibit__name {
+      grid-row: 1 / span 2;
+    }
+  }
+  .exhibit__name {
+    font-size: clamp(3rem, 1rem + 7vw, 8rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  .exhibit__summary {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .status {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    color: var(--text-muted);
+  }
+  .status__dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--room);
+    transform: translateY(-0.05em);
+  }
+  .status__dot[data-live="true"] {
+    background: var(--room);
+    box-shadow: 0 0 10px var(--room);
+  }
+
+  .exhibit__body {
+    display: grid;
+    gap: var(--space-7);
+    margin-top: var(--space-7);
+  }
+  @media (min-width: 60rem) {
+    .exhibit__body {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: var(--space-7);
+    }
+  }
+  .points {
+    display: grid;
+  }
+  .points li {
+    position: relative;
+    padding: var(--space-4) 0 var(--space-4) var(--space-6);
+    border-top: 1px solid var(--line);
+  }
+  .points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(var(--space-4) + 0.8em);
+    width: 1rem;
+    height: 1px;
+    background: var(--room);
+  }
+  .exhibit__meta {
+    display: grid;
+    align-content: start;
+    gap: var(--space-5);
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    color: var(--text-muted);
+  }
+  .exhibit__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-5);
+    border: 1px solid color-mix(in oklab, var(--room) 45%, var(--rule));
+    border-radius: var(--radius-control);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-quick) var(--ease-out),
+      color var(--duration-quick) var(--ease-out);
+  }
+  .pill:hover {
+    background: var(--room);
+    color: var(--graphite);
+  }
+
+  figure {
+    position: relative;
+  }
+  figure img,
+  .film__frame img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-media);
+  }
+  figcaption.data {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+  }
+
+  /* Velocity: Shift — a filmstrip. A swipeable strip by default; on wide
+     screens with scroll-driven animation support, scrolling drives it. */
+  .film {
+    margin-top: var(--space-7);
+  }
+  .film__track {
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-4);
+    scrollbar-width: thin;
+  }
+  .film__frame {
+    position: relative;
+    flex: 0 0 min(86vw, 42rem);
+    scroll-snap-align: start;
+  }
+  .film__frame img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    box-shadow: 0 30px 80px -30px color-mix(in oklab, var(--room) 35%, transparent);
+  }
+  .film__caption {
+    position: absolute;
+    left: var(--space-3);
+    bottom: var(--space-3);
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--graphite) 80%, transparent);
+    color: var(--text);
+  }
+
+  /* Genesis — layered depth: the world, with live panels floating above it */
+  .layers {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+  .layers__panel img {
+    box-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.7);
+    border: 1px solid color-mix(in oklab, var(--room) 25%, var(--rule));
+  }
+  @media (min-width: 60rem) {
+    .layers {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      padding-bottom: var(--space-9);
+    }
+    .layers__base {
+      grid-column: 1 / span 10;
+      grid-row: 1;
+    }
+    .layers__panel {
+      grid-row: 1;
+      align-self: end;
+      z-index: 1;
+    }
+    .layers__panel--1 {
+      grid-column: 8 / span 5;
+      transform: translateY(18%);
+    }
+    .layers__panel--2 {
+      grid-column: 9 / span 4;
+      align-self: start;
+      transform: translateY(-12%);
+    }
+  }
+  @media (max-width: 59.99rem) {
+    .layers {
+      grid-template-columns: 1fr 1fr;
+    }
+    .layers__base {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .pipeline {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 48rem) {
+    .pipeline {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .pipeline__step {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-5) var(--space-5) 0;
+    border-top: 1px solid color-mix(in oklab, var(--room) 40%, var(--rule));
+  }
+  .pipeline__step::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--room);
+    box-shadow: 0 0 10px var(--room);
+  }
+  .pipeline__name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+  .pipeline__role {
+    color: var(--text-muted);
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  /* Momentum — a lab bench: the frame, then the instrument panel */
+  .bench {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+  @media (min-width: 60rem) {
+    .bench {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .bench__main {
+      grid-column: 1 / span 8;
+    }
+    .readouts {
+      grid-column: 9 / span 4;
+    }
+    .bench__side {
+      grid-column: span 6;
+    }
+  }
+  .readouts {
+    display: grid;
+    align-content: start;
+    border-top: 1px solid var(--room);
+  }
+  .readout {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .readout dt {
+    order: 2;
+    font-size: var(--step--1);
+    color: var(--text-muted);
+  }
+  .readout dd {
+    order: 1;
+    margin: 0;
+    font-family: var(--font-data);
+    font-size: var(--step-2);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .capture-note {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+  }
+
+  /* The workshop: earlier-stage projects, smaller and quieter */
+  .workshop {
+    margin-top: var(--space-9);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+  .workshop__title {
+    font-size: var(--step-3);
+  }
+  .workshop__lead {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+  }
+  .exhibit--workshop {
+    padding-top: var(--space-8);
+  }
+  .exhibit--workshop .exhibit__name {
+    font-size: clamp(2.5rem, 1rem + 4vw, 5rem);
+  }
+  .planned {
+    color: var(--text-muted);
+    padding-left: var(--space-6);
+  }
+
+  /* After Hours — day, dusk and night from the project's three renders */
+  .daynight {
+    display: grid;
+    margin-top: var(--space-6);
+    max-width: 60rem;
+  }
+  .daynight__layer {
+    grid-area: 1 / 1;
+  }
+  .daynight__layer img {
+    aspect-ratio: 1920 / 1055;
+  }
+  .daynight__layer--dusk {
+    opacity: var(--dusk, 0);
+  }
+  .daynight__layer--night {
+    opacity: var(--night, 0);
+  }
+  .daynight__controls {
+    grid-area: 2 / 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+  .daynight__controls label {
+    color: var(--text-muted);
+    min-width: 11rem;
+  }
+  .daynight__controls output {
+    color: var(--text);
+  }
+  .daynight input[type="range"] {
+    width: 100%;
+    accent-color: var(--room);
+    min-height: 2.75rem;
+  }
+
+  /* Reality Break — no visuals exist yet, so the type obeys changing physics */
+  .unstable {
+    margin-top: var(--space-6);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1rem + 5vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: color-mix(in oklab, var(--room) 70%, var(--bone));
+    max-width: none;
+  }
+  .unstable__letter {
+    display: inline-block;
+  }
+}

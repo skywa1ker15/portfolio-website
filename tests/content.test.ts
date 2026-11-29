@@ -74,3 +74,31 @@ describe('routes', () => {
     expect(new Set(homeSections.map((s) => s.id)).size).toBe(homeSections.length);
   });
 });
+
+describe('exhibits', async () => {
+  const media = (await import('../src/content/media.json')).default as Record<string, unknown>;
+  const ex = await import('../src/content/exhibits');
+  const frames = [
+    ...ex.velocityShift.frames,
+    ex.genesis.hero,
+    ...ex.genesis.layers,
+    ex.momentum.hero,
+    ...ex.momentum.frames,
+    ...ex.afterHours.times,
+  ];
+
+  it('only uses images that exist in the media manifest', () => {
+    for (const f of frames) expect(media[f.media], f.media).toBeDefined();
+  });
+
+  it('gives every image real alt text and a caption', () => {
+    for (const f of frames) {
+      expect(f.alt.length, f.media).toBeGreaterThan(20);
+      expect(f.caption.length, f.media).toBeGreaterThan(2);
+    }
+  });
+
+  it('labels the Momentum frames as software-rendered captures', () => {
+    expect(ex.momentum.captureNote).toMatch(/software rendering/);
+  });
+});

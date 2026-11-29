@@ -1,0 +1,97 @@
+{
+  "ah-day": {
+    "width": 1920,
+    "height": 1055,
+    "widths": [480, 960, 1600]
+  },
+  "ah-dusk": {
+    "width": 1920,
+    "height": 1055,
+    "widths": [480, 960, 1600]
+  },
+  "ah-night": {
+    "width": 1920,
+    "height": 1055,
+    "widths": [480, 960, 1600]
+  },
+  "gen-environment": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "gen-life": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "gen-world": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "mom-destruction-arena": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "mom-gravity-lab": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "mom-menu": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "mom-test-chamber": {
+    "width": 1600,
+    "height": 900,
+    "widths": [480, 960, 1600]
+  },
+  "vs-awakening": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-cleave": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-comic-impact": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-corrupted-core": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-ink-falls": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-momentum-course": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-results": {
+    "width": 1366,
+    "height": 768,
+    "widths": [480, 960, 1366]
+  },
+  "vs-verticality-climb": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  },
+  "vs-verticality": {
+    "width": 1280,
+    "height": 720,
+    "widths": [480, 960, 1280]
+  }
+}

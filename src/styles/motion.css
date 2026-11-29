@@ -1,0 +1,187 @@
+/*
+ * Motion. One orchestrated moment on load (the name rises while the organism
+ * condenses); everything after that answers the reader's scrolling or pointer.
+ *
+ * Scroll motion uses native scroll-driven animations: compositor-only, no
+ * JavaScript, and content is simply visible where they are unsupported.
+ * Nothing here runs when the reader prefers reduced motion.
+ */
+
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    /* --- page load */
+    .hero__line {
+      animation: rise 1.25s var(--ease-out) 0.15s both;
+    }
+    .hero__mask + .hero__mask .hero__line {
+      animation-delay: 0.32s;
+    }
+    .hero__intro > * {
+      animation: fade-up 1s var(--ease-out) both;
+    }
+    .hero__intro > :nth-child(1) {
+      animation-delay: 0.75s;
+    }
+    .hero__intro > :nth-child(2) {
+      animation-delay: 0.9s;
+    }
+    .hero__intro > :nth-child(3) {
+      animation-delay: 1.05s;
+    }
+    .hero__hint {
+      animation: fade 1.2s ease 2.8s both;
+    }
+
+    /* --- micro-interactions */
+    .unstable__letter {
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition-delay: calc(var(--i) * 18ms);
+    }
+    .exhibit--rb:hover .unstable__letter,
+    .exhibit--rb:focus-within .unstable__letter {
+      transform: translateY(calc(var(--r) * 1.6em - 0.25em)) rotate(calc(var(--r) * 70deg));
+    }
+    .daynight__layer {
+      transition: opacity 0.25s linear;
+    }
+    .film__frame img,
+    .layers__panel img,
+    .bench figure img {
+      transition: transform 0.6s var(--ease-out);
+    }
+    .film__frame:hover img,
+    .bench figure:hover img {
+      transform: scale(1.015);
+    }
+
+    @supports (animation-timeline: view()) {
+      /* --- scroll reveals */
+      .reveal {
+        animation: fade-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+      .mask__inner {
+        animation: line-up linear both;
+        animation-timeline: view();
+        animation-range: entry 15% entry 75%;
+      }
+      .wipe img {
+        animation: wipe linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+      .exhibit__light {
+        animation: lamp-on linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+
+      /* --- parallax: panels float at different depths over the world */
+      @media (min-width: 60rem) {
+        .layers__panel--1 {
+          animation: drift-a linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+        .layers__panel--2 {
+          animation: drift-b linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+      }
+
+      /* --- the filmstrip: vertical scrolling drives it sideways */
+      @media (min-width: 60rem) {
+        .film {
+          height: 340vh;
+          view-timeline: --film block;
+        }
+        .film__stage {
+          position: sticky;
+          top: var(--header-height);
+          height: calc(100svh - var(--header-height));
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          container-type: inline-size;
+          /* Clip at the column's left edge; let frames run to the viewport's right edge. */
+          clip-path: inset(-20% -100vw -20% 0);
+        }
+        .film__track {
+          width: max-content;
+          overflow: visible;
+          scroll-snap-type: none;
+          animation: film linear both;
+          animation-timeline: --film;
+          animation-range: contain 0% contain 100%;
+        }
+        .film__frame {
+          flex-basis: 54vw;
+        }
+        .film__frame:nth-child(even) {
+          transform: translateY(6%);
+        }
+      }
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes line-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0 round var(--radius-media));
+      transform: scale(1.06);
+    }
+    to {
+      clip-path: inset(0 0 0 0 round var(--radius-media));
+      transform: none;
+    }
+  }
+  @keyframes lamp-on {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+  @keyframes drift-a {
+    from {
+      transform: translateY(45%);
+    }
+    to {
+      transform: translateY(-5%);
+    }
+  }
+  @keyframes drift-b {
+    from {
+      transform: translateY(10%);
+    }
+    to {
+      transform: translateY(-40%);
+    }
+  }
+  @keyframes film {
+    to {
+      transform: translateX(calc(-100% + 100cqw));
+    }
+  }
+}
