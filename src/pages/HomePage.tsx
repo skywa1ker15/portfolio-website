@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { DotGlyph, type GlyphName } from '../components/DotGlyph';
 import {
   AfterHoursExhibit,
@@ -9,6 +9,9 @@ import {
 } from '../components/Exhibits';
 import { ExternalLink } from '../components/ExternalLink';
 import { HeroField } from '../components/HeroField';
+import { Knob } from '../components/Knob';
+import { LightTrails } from '../components/LightTrails';
+import { ScrollBadge } from '../components/ScrollBadge';
 import { SectionRail } from '../components/SectionRail';
 import { Telemetry } from '../components/Telemetry';
 import { certifications, education, experience, skillGroups } from '../content/career';
@@ -29,6 +32,9 @@ function SectionHead({
 }) {
   return (
     <div className="section-head">
+      <span className="ghost" aria-hidden="true">
+        {label}
+      </span>
       <p className="section-head__index data" aria-hidden="true">
         <span>{index}</span>
         <span className="section-head__rule" />
@@ -48,6 +54,7 @@ function Hero() {
   return (
     <section id="top" className="hero" aria-labelledby="hero-name">
       <div className="hero__light" aria-hidden="true" />
+      <LightTrails />
       <p className="hero__creed">
         Creator. Developer.
         <br />
@@ -55,13 +62,18 @@ function Hero() {
       </p>
       <h1 id="hero-name" className="hero__name">
         <span className="hero__mask">
-          <span className="hero__line">{first}</span>
+          <span className="hero__line" data-spot>
+            {first}
+          </span>
         </span>{' '}
         <span className="hero__mask">
-          <span className="hero__line">{last}</span>
+          <span className="hero__line" data-spot>
+            {last}
+          </span>
         </span>
       </h1>
       <Telemetry />
+      <ScrollBadge />
       <p className="hero__hint data" aria-hidden="true">
         Move to disturb it. Click to send a pulse.
       </p>
@@ -72,10 +84,11 @@ function Hero() {
         </div>
         <p className="hero__position">{site.positioning}</p>
         <div className="hero__actions">
-          <a className="button button--primary" href="#work">
+          <a className="button button--primary" href="#work" data-magnetic>
             See my work
+            <Knob />
           </a>
-          <a className="button" href="#contact">
+          <a className="button" href="#contact" data-magnetic>
             Get in touch
           </a>
         </div>
@@ -135,7 +148,7 @@ function About() {
       </div>
 
       <div className="practice__columns">
-        <article className="practice__side reveal">
+        <article className="practice__side lit-border reveal" data-spot>
           <p className="practice__kicker data">At work</p>
           <h3>AI, automation and data</h3>
           <p>
@@ -144,7 +157,7 @@ function About() {
             SQL, machine learning and analytics are home ground.
           </p>
         </article>
-        <article className="practice__side reveal">
+        <article className="practice__side lit-border reveal" data-spot>
           <p className="practice__kicker data">On my own time</p>
           <h3>Simulations and games</h3>
           <p>
@@ -159,7 +172,7 @@ function About() {
         <h3 className="loop__title">Two practices, one loop</h3>
         <ol className="loop__grid">
           {loop.map((step, i) => (
-            <li key={step.name} className="loop__cell reveal">
+            <li key={step.name} className="loop__cell reveal" data-spot>
               <span className="loop__index data">{String(i + 1).padStart(2, '0')}</span>
               <DotGlyph name={step.glyph} />
               <span className="loop__name">{step.name}</span>
@@ -173,54 +186,36 @@ function About() {
 }
 
 const previews: Record<string, string> = {
-  'velocity-shift': '/media/vs-verticality-480.webp',
-  genesis: '/media/gen-world-480.webp',
-  momentum: '/media/mom-test-chamber-480.webp',
-  'after-hours': '/media/ah-night-480.webp',
+  'velocity-shift': '/media/vs-verticality-960.webp',
+  genesis: '/media/gen-world-960.webp',
+  momentum: '/media/mom-test-chamber-960.webp',
+  'after-hours': '/media/ah-night-960.webp',
 };
 
-/** Every project at a glance; hovering a row floats its frame beside the cursor. */
+/** Every project at a glance; hovering a row reveals its frame inside the row. */
 function ProjectIndex() {
-  const [hovered, setHovered] = useState<string | null>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const src = hovered ? previews[hovered] : undefined;
   return (
     <div className="project-index">
-      <ol
-        className="project-index__list"
-        onPointerMove={(e) => {
-          const el = previewRef.current;
-          if (el && e.pointerType === 'mouse') {
-            el.style.transform = `translate3d(${e.clientX + 24}px, ${e.clientY - 90}px, 0)`;
-          }
-        }}
-        onPointerLeave={() => setHovered(null)}
-      >
+      <ol className="project-index__list">
         {projects.map((p, i) => (
           <li key={p.slug}>
-            <a
-              href={`#project-${p.slug}`}
-              className="project-index__row"
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(p.slug)}
-            >
+            <a href={`#project-${p.slug}`} className="project-index__row" data-spot>
+              {previews[p.slug] && (
+                <span className="project-index__reveal" aria-hidden="true">
+                  <img src={previews[p.slug]} alt="" width={480} height={270} loading="lazy" />
+                </span>
+              )}
               <span className="project-index__num data">{String(i + 1).padStart(2, '0')}</span>
               <span className="project-index__name">{p.name}</span>
               <span className="project-index__tag">{p.tagline}</span>
               <span className="project-index__status data" data-live={p.live}>
                 {p.live ? 'Live' : p.tier === 'case-study' ? 'Complete' : 'In progress'}
               </span>
+              <Knob />
             </a>
           </li>
         ))}
       </ol>
-      <div
-        ref={previewRef}
-        className="project-index__preview"
-        data-visible={Boolean(src)}
-        aria-hidden="true"
-      >
-        {src && <img src={src} alt="" width={480} height={270} />}
-      </div>
     </div>
   );
 }
@@ -247,6 +242,18 @@ function Work() {
         <RealityBreakExhibit />
       </div>
     </section>
+  );
+}
+
+/** A band of type that slides as you scroll past it: the loop, stated plainly. */
+function Statement() {
+  return (
+    <div className="statement" aria-hidden="true">
+      <p className="statement__line">
+        <span>Build it.</span> <span className="statement__outline">Measure it.</span>{' '}
+        <span>Test it.</span> <span className="statement__outline">Ship it.</span>
+      </p>
+    </div>
   );
 }
 
@@ -357,7 +364,7 @@ function Contact() {
   ];
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
-      <div className="contact__banner">
+      <div className="contact__banner lit-border" data-spot>
         <div className="contact__flare" aria-hidden="true" />
         <p className="section-head__index data" aria-hidden="true">
           <span>06</span>
@@ -380,12 +387,13 @@ function Contact() {
         )}
         <div className="contact__actions">
           {linkedin && (
-            <ExternalLink className="button button--signal" href={linkedin.href}>
+            <ExternalLink className="button button--signal" href={linkedin.href} data-magnetic>
               Message me on LinkedIn
+              <Knob />
             </ExternalLink>
           )}
           {github && (
-            <ExternalLink className="button" href={github.href}>
+            <ExternalLink className="button" href={github.href} data-magnetic>
               See my code on GitHub
             </ExternalLink>
           )}
@@ -419,6 +427,7 @@ export function HomePage() {
         <div className="page-grid__content">
           <About />
           <Work />
+          <Statement />
           <Experience />
           <Skills />
           <Education />

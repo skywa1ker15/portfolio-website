@@ -150,7 +150,7 @@
           flex-basis: 54vw;
         }
         .film__frame:nth-child(even) {
-          transform: translateY(6%);
+          translate: 0 6%;
         }
       }
     }

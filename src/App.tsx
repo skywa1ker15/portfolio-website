@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import { CursorRing } from './components/CursorRing';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { usePointerEffects } from './lib/usePointerEffects';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { metaFor } from './routes';
@@ -19,11 +20,17 @@ function useDocumentMeta() {
 
 export function App() {
   useDocumentMeta();
+  usePointerEffects();
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
+      <div className="aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       <SiteHeader />
       <main id="main" tabIndex={-1}>
         <Routes>

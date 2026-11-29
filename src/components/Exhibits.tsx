@@ -103,7 +103,7 @@ export function VelocityExhibit() {
         <div className="film__stage">
           <ul className="film__track" role="list" aria-label="Frames from Velocity: Shift">
             {velocityShift.frames.map((f, i) => (
-              <li key={f.media} className="film__frame">
+              <li key={f.media} className="film__frame tilt" data-tilt>
                 <Picture
                   name={f.media}
                   alt={f.alt}
@@ -132,7 +132,7 @@ export function GenesisExhibit() {
   return (
     <Shell slug="genesis" room={genesis.room} className="exhibit--genesis">
       <div className="layers">
-        <figure className="layers__base wipe">
+        <figure className="layers__base wipe tilt" data-tilt>
           <Picture
             name={genesis.hero.media}
             alt={genesis.hero.alt}
@@ -171,7 +171,7 @@ export function MomentumExhibit() {
   return (
     <Shell slug="momentum" room={momentum.room} className="exhibit--momentum">
       <div className="bench">
-        <figure className="bench__main wipe">
+        <figure className="bench__main wipe tilt" data-tilt>
           <Picture
             name={momentum.hero.media}
             alt={momentum.hero.alt}

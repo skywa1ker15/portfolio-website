@@ -1,0 +1,525 @@
+/*
+ * FX: atmosphere, light and touch. Everything here is decoration layered on
+ * top of a page that already works without it. Pointer-driven values come
+ * from usePointerEffects (--mx/--my, --rx/--ry, --tx/--ty); scroll-driven
+ * motion uses native view timelines. With reduced motion nothing moves.
+ */
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+  /* --- Aurora: slow light drifting far behind everything */
+  .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .aurora span {
+    position: absolute;
+    width: 60vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.16;
+  }
+  .aurora span:nth-child(1) {
+    left: -20vmax;
+    top: 30%;
+    background: radial-gradient(closest-side, var(--ember), transparent);
+  }
+  .aurora span:nth-child(2) {
+    right: -25vmax;
+    top: -10%;
+    background: radial-gradient(closest-side, #3a2a6a, transparent);
+    opacity: 0.22;
+  }
+  .aurora span:nth-child(3) {
+    left: 30%;
+    bottom: -35vmax;
+    background: radial-gradient(closest-side, #12454d, transparent);
+  }
+
+  /* --- Light trails around the organism */
+  .trails {
+    position: absolute;
+    z-index: -1;
+    inset: -4% -10%;
+    width: 120%;
+    height: 108%;
+    pointer-events: none;
+    opacity: 0.7;
+    mix-blend-mode: screen;
+  }
+  .trails__path {
+    stroke-width: 1.6;
+    stroke-dasharray: 22 78;
+  }
+  .trails__path--2 {
+    stroke-width: 1;
+    stroke-dasharray: 14 86;
+  }
+  .trails__path--3 {
+    stroke-width: 0.8;
+    stroke-dasharray: 30 70;
+    opacity: 0.6;
+  }
+
+  /* --- The name lights up in sodium under the cursor */
+  .hero__name {
+    text-shadow: none;
+    filter: drop-shadow(0 0 28px color-mix(in oklab, var(--sodium) 30%, transparent));
+  }
+  .hero__line {
+    background: radial-gradient(
+      circle 10rem at var(--mx, -999px) var(--my, -999px),
+      #ffd2a6,
+      var(--sodium) 32%,
+      var(--bone) 72%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* --- Scroll badge */
+  .scroll-badge {
+    position: absolute;
+    right: 0;
+    bottom: 11rem;
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    aspect-ratio: 1;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .scroll-badge > * {
+    grid-area: 1 / 1;
+  }
+  .scroll-badge__ring {
+    width: 100%;
+    fill: currentColor;
+    font-family: var(--font-data);
+    font-size: 8.2px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .scroll-badge__arrow {
+    width: 1.4rem;
+    fill: none;
+    stroke: var(--bone);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .scroll-badge:hover {
+    color: var(--sodium);
+  }
+  @media (max-width: 59.99rem) {
+    .scroll-badge {
+      width: 5rem;
+      bottom: auto;
+      top: var(--space-5);
+    }
+  }
+
+  /* --- Buttons: knob, sheen, magnetic lean */
+  .button {
+    position: relative;
+    overflow: clip;
+    gap: var(--space-3);
+    translate: var(--tx, 0) var(--ty, 0);
+    transition:
+      border-color var(--duration-quick) var(--ease-out),
+      background-color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out),
+      translate 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .button {
+    white-space: nowrap;
+  }
+  .button:has(.knob) {
+    padding-right: 0.3rem;
+  }
+  .button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 65%
+    );
+    translate: -120% 0;
+    pointer-events: none;
+  }
+  .button:hover::after {
+    translate: 120% 0;
+    transition: translate 0.8s var(--ease-out);
+  }
+  .knob {
+    display: inline-grid;
+    place-items: center start;
+    flex: none;
+    width: 2.375rem;
+    height: 2.375rem;
+    overflow: clip;
+    border-radius: 50%;
+    background: var(--graphite);
+    color: var(--bone);
+  }
+  .knob__track {
+    display: flex;
+    width: 200%;
+    translate: -50% 0;
+    transition: translate 0.45s var(--ease-out);
+  }
+  .knob svg {
+    width: 50%;
+    padding: 0 0.6rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .button:hover .knob__track,
+  .project-index__row:hover .knob__track,
+  .project-index__row:focus-visible .knob__track {
+    translate: 0 0;
+  }
+
+  /* --- Lit border: a light runs the edge; a spotlight follows the cursor */
+  .lit-border {
+    position: relative;
+  }
+  .lit-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1px;
+    border-radius: inherit;
+    background:
+      radial-gradient(
+        16rem circle at var(--mx, -999px) var(--my, -999px),
+        rgb(255 170 100 / 0.95),
+        transparent 60%
+      ),
+      conic-gradient(
+        from var(--angle),
+        transparent 0 72%,
+        color-mix(in oklab, var(--sodium) 75%, transparent) 86%,
+        transparent 98%
+      );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .practice__side {
+    background:
+      radial-gradient(
+        26rem circle at var(--mx, -999px) var(--my, -999px),
+        color-mix(in oklab, var(--sodium) 9%, transparent),
+        transparent 65%
+      ),
+      linear-gradient(
+        160deg,
+        color-mix(in oklab, var(--raised) 70%, transparent),
+        color-mix(in oklab, var(--graphite) 40%, transparent)
+      );
+  }
+  .loop__cell,
+  .contact__banner,
+  .project-index__row {
+    background-image: radial-gradient(
+      26rem circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in oklab, var(--sodium) 9%, transparent),
+      transparent 65%
+    );
+  }
+  .contact__banner {
+    background:
+      radial-gradient(
+        30rem circle at var(--mx, -999px) var(--my, -999px),
+        color-mix(in oklab, var(--sodium) 10%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        70% 90% at 85% 50%,
+        color-mix(in oklab, var(--ember) 22%, transparent),
+        transparent
+      ),
+      var(--raised);
+  }
+
+  /* --- Ghost words behind section heads */
+  .section-head {
+    position: relative;
+    overflow-x: clip;
+  }
+  .ghost {
+    position: absolute;
+    z-index: -1;
+    right: 0;
+    top: -0.2em;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 2rem + 10vw, 12rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--bone) 9%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* --- Statement band */
+  .statement {
+    overflow: clip;
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+  .statement__line {
+    max-width: none;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 1rem + 8vw, 9rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .statement__outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--sodium);
+  }
+
+  /* --- Section dividers carry a spark */
+  .section::before {
+    background:
+      linear-gradient(90deg, transparent, #ffd2a6, var(--sodium), transparent) no-repeat -30% 0 /
+      22% 100%,
+      linear-gradient(90deg, var(--line), color-mix(in oklab, var(--line) 30%, transparent));
+  }
+
+  /* --- Tilt and sheen on project imagery */
+  .tilt {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s var(--ease-out);
+  }
+  .tilt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-media);
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.09) 50%,
+      transparent 62%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.4s ease,
+      background-position 0.9s var(--ease-out);
+  }
+  .tilt:hover::after {
+    opacity: 1;
+    background-position: 0 0;
+  }
+
+  /* --- Project index: the frame is revealed inside the row */
+  .project-index__row {
+    isolation: isolate;
+    overflow: clip;
+  }
+  .project-index__row > :not(.project-index__reveal) {
+    position: relative;
+    z-index: 1;
+  }
+  .project-index__reveal {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    clip-path: inset(50% 0 50% 0);
+    transition: clip-path 0.6s var(--ease-out);
+  }
+  .project-index__reveal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.32;
+    scale: 1.12;
+    filter: saturate(1.2);
+    transition: scale 1.2s var(--ease-out);
+    mask-image: linear-gradient(90deg, transparent, #000 35%, #000 70%, transparent);
+  }
+  .project-index__row:hover .project-index__reveal,
+  .project-index__row:focus-visible .project-index__reveal {
+    clip-path: inset(0 0 0 0);
+  }
+  .project-index__row:hover .project-index__reveal img {
+    scale: 1;
+  }
+  .project-index__row .knob {
+    display: none;
+  }
+  @media (min-width: 60rem) {
+    .project-index__row {
+      grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 1fr) 8rem auto;
+    }
+    .project-index__row .knob {
+      display: inline-grid;
+      background: transparent;
+      border: 1px solid var(--line);
+      transition: border-color var(--duration-base) var(--ease-out);
+    }
+    .project-index__row:hover .knob {
+      border-color: var(--sodium);
+      color: var(--sodium);
+    }
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    .aurora span:nth-child(1) {
+      animation: drift-aurora 38s ease-in-out infinite alternate;
+    }
+    .aurora span:nth-child(2) {
+      animation: drift-aurora 46s ease-in-out -12s infinite alternate-reverse;
+    }
+    .aurora span:nth-child(3) {
+      animation: drift-aurora 52s ease-in-out -20s infinite alternate;
+    }
+    .trails__path {
+      animation: trail 7s linear infinite;
+    }
+    .trails__path--2 {
+      animation-duration: 9.5s;
+      animation-direction: reverse;
+    }
+    .trails__path--3 {
+      animation-duration: 12s;
+    }
+    .scroll-badge__ring {
+      animation: spin 22s linear infinite;
+    }
+    .scroll-badge:hover .scroll-badge__ring {
+      animation-duration: 6s;
+    }
+    .lit-border::before {
+      animation: spin-angle 7s linear infinite;
+    }
+
+    @supports (animation-timeline: view()) {
+      .ghost {
+        animation: ghost-drift linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+      .statement__line {
+        animation: statement-slide linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+      .section::before {
+        animation: spark linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+      .site-footer__wordmark {
+        animation: wordmark-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+      .points li:nth-child(2) {
+        animation-range: entry 8% entry 63%;
+      }
+      .points li:nth-child(3) {
+        animation-range: entry 16% entry 71%;
+      }
+      .points li:nth-child(4) {
+        animation-range: entry 24% entry 79%;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .statement__line {
+      white-space: normal;
+    }
+    .trails {
+      opacity: 0.25;
+    }
+  }
+
+  @keyframes drift-aurora {
+    to {
+      transform: translate(18vmax, -14vmax) scale(1.25);
+    }
+  }
+  @keyframes trail {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes spin-angle {
+    to {
+      --angle: 360deg;
+    }
+  }
+  @keyframes ghost-drift {
+    from {
+      translate: 18% 0;
+    }
+    to {
+      translate: -6% 0;
+    }
+  }
+  @keyframes statement-slide {
+    from {
+      translate: 12% 0;
+    }
+    to {
+      translate: -55% 0;
+    }
+  }
+  @keyframes spark {
+    to {
+      background-position:
+        130% 0,
+        0 0;
+    }
+  }
+  @keyframes wordmark-in {
+    from {
+      letter-spacing: 0.25em;
+      opacity: 0.2;
+    }
+  }
+}
