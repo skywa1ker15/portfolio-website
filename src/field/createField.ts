@@ -169,6 +169,9 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
       uniforms.uOffset.value.set(0, 0.35, -0.4);
       uniforms.uBodyScale.value = Math.min(1, (halfWidth * 0.9) / 1.45);
     }
+    // The lamp hangs above and in front of the organism, wherever it sits.
+    const s = uniforms.uBodyScale.value;
+    uniforms.uLamp.value.copy(uniforms.uOffset.value).add(new Vector3(1.4 * s, 1.5 * s, 2.0));
   }
   resize();
 

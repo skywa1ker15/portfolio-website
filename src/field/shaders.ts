@@ -89,9 +89,9 @@ void main() {
   r *= 1.0 + 0.24 * breath + 0.04 * sin(t * 0.7 + aSeed.w * 6.28);
 
   // A tenth of the body is spores: they drift off the surface and are replaced.
-  float spore = step(0.9, aSeed.w);
+  float spore = step(0.94, aSeed.w);
   float drift = fract(aSeed.z * 7.0 + t * 0.035);
-  r += spore * drift * 1.4;
+  r += spore * drift * 0.8;
 
   vec3 body = dir * r * vec3(1.45, 1.05, 1.1);
   // Differential rotation: the core turns faster than the skin, so it swirls.
