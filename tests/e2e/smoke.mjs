@@ -17,7 +17,9 @@ const viewports = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 
-const server = spawn('node_modules/.bin/vite', ['preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+const server = spawn(
+  'node_modules/.bin/vite',
+  ['preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
   {
     stdio: 'ignore',
   },
