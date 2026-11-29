@@ -1,0 +1,86 @@
+/*
+ * Design tokens.
+ *
+ * Idea: a lab at night lit by a sodium lamp. Orange is light, not paint:
+ * it falls off across surfaces from fixed lamp positions and marks what is
+ * live or active. It is never used as a flat fill for decoration.
+ */
+
+@layer tokens {
+  :root {
+    /* Colour */
+    --graphite: #0f0f11;
+    --raised: #18181b;
+    --rule: #2b2b30;
+    --bone: #ece7df;
+    --ash: #9a958d;
+    --sodium: #ff7f24;
+    --ember: #c2410c;
+
+    --text: var(--bone);
+    --text-muted: var(--ash);
+    --surface: var(--graphite);
+    --surface-raised: var(--raised);
+    --line: var(--rule);
+    --signal: var(--sodium);
+    --focus: var(--sodium);
+
+    /* Lamp light: radial falloff used by lit surfaces */
+    --lamp-strong: color-mix(in oklab, var(--sodium) 22%, transparent);
+    --lamp-soft: color-mix(in oklab, var(--ember) 10%, transparent);
+
+    /* Type families */
+    --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
+    --font-body: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-data: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+
+    /*
+     * Type scale: a 1.25 ratio from a 17px body, with the display sizes
+     * fluid between phone and desktop.
+     */
+    --step--1: 0.8125rem;
+    --step-0: 1.0625rem;
+    --step-1: 1.3125rem;
+    --step-2: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    --step-3: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+    --step-4: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+    --step-hero: clamp(5rem, 1.5rem + 18vw, 14rem);
+
+    --leading-body: 1.6;
+    --leading-tight: 1.08;
+    --measure: 66ch;
+
+    /* Space: 4px base, named by use */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4.5rem;
+    --space-9: clamp(4.5rem, 3rem + 6vw, 9rem);
+
+    /* Layout */
+    --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+    --max-width: 90rem;
+    --rail-width: 11rem;
+    --header-height: 4rem;
+
+    /* Shape: radius encodes hierarchy, not habit */
+    --radius-control: 999px;
+    --radius-media: 6px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-quick: 160ms;
+    --duration-base: 320ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-quick: 0ms;
+      --duration-base: 0ms;
+    }
+  }
+}

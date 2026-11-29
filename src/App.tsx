@@ -1,0 +1,36 @@
+import { useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router';
+import { SiteFooter } from './components/SiteFooter';
+import { SiteHeader } from './components/SiteHeader';
+import { HomePage } from './pages/HomePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { metaFor } from './routes';
+
+/** Keeps the document title and description in step with client-side navigation. */
+function useDocumentMeta() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const meta = metaFor(pathname);
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+  }, [pathname]);
+}
+
+export function App() {
+  useDocumentMeta();
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <SiteHeader />
+      <main id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
