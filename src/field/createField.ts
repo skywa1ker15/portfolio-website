@@ -95,7 +95,7 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
   }
   renderer.setClearColor(0x000000, 0);
 
-  const wide = () => window.innerWidth >= 900;
+  const wide = () => window.innerWidth / window.innerHeight >= 1.15;
   const random = mulberry32(1517);
   const count = particleBudget();
 
@@ -149,13 +149,13 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     uniforms.uScale.value = (h * dpr) / (2 * Math.tan((FOV * Math.PI) / 360));
-    // The organism sits right of the name on wide screens, above it on narrow ones.
-    if (wide()) {
-      uniforms.uOffset.value.set(2.35, 0.3, -0.4);
-      uniforms.uBodyScale.value = 1;
+    // Landscape frames: the organism sits right of the name, sized to the space.
+    // Portrait frames: it sits above the name, fitted to the width.
+    const halfWidth = Math.tan((FOV * Math.PI) / 360) * CAMERA_Z * camera.aspect;
+    if (camera.aspect >= 1.15) {
+      uniforms.uOffset.value.set(Math.min(2.35, halfWidth * 0.62), 0.3, -0.4);
+      uniforms.uBodyScale.value = Math.min(1, (halfWidth * 0.42) / 1.45);
     } else {
-      // Fit the body to the frame's width on narrow screens.
-      const halfWidth = Math.tan((FOV * Math.PI) / 360) * CAMERA_Z * camera.aspect;
       uniforms.uOffset.value.set(0, 1.05, 0);
       uniforms.uBodyScale.value = Math.min(1, (halfWidth * 0.95) / 1.45);
     }
@@ -252,15 +252,22 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
     raf = requestAnimationFrame(frame);
   }
 
-  /** If frames are slow once the intro is over, lower resolution, then particle count. */
+  /**
+   * If frames are genuinely slow or uneven once the intro is over, lower the
+   * resolution, then the particle count. A steady 30 fps (a capped display or
+   * a throttled pane) is not treated as slow.
+   */
   function adaptQuality(dt: number) {
     if (uniforms.uIntro.value < 1 || downgrades >= 2) return;
     frameTimes.push(dt);
     if (frameTimes.length < 90) return;
-    const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
+    const sorted = [...frameTimes].sort((a, b) => a - b);
     frameTimes.length = 0;
-    if (avg < 0.024) {
-      downgrades = 2; // fast enough; stop measuring
+    const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
+    const p90 = sorted[Math.floor(sorted.length * 0.9)] ?? 0;
+    const slow = median > 0.04 || p90 > median * 1.6;
+    if (!slow) {
+      downgrades = 2; // fast and steady enough; stop measuring
       return;
     }
     downgrades++;

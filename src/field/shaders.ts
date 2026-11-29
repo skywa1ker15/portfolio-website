@@ -179,7 +179,7 @@ void main() {
   float r = length(gl_PointCoord - 0.5) * 2.0;
   if (r > 1.0) discard;
   // Sharp points have a bright core; soft ones are flat discs, like a lens.
-  float a = pow(1.0 - r, mix(2.4, 0.9, vSoft));
+  float a = pow(1.0 - r, mix(2.4, 1.6, vSoft)) * (1.0 - vSoft * 0.55);
   gl_FragColor = vec4(vColor * a * vAlpha * uFade, 1.0);
 }
 `;
