@@ -1,16 +1,20 @@
-import { useEffect, useId, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { site } from '../content/site';
 import { useActiveSection } from '../lib/useActiveSection';
+import { ExternalLink } from './ExternalLink';
 
 const navItems = [
+  { id: 'practice', label: 'About' },
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
 ] as const;
+const menuItems = [...navItems, { id: 'contact', label: 'Contact' }] as const;
+const navIds = menuItems.map((item) => item.id);
 
-const navIds = navItems.map((item) => item.id);
+// useLayoutEffect warns during server rendering; the indicator only matters in the browser.
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export function SiteHeader() {
   const { pathname } = useLocation();
@@ -18,6 +22,10 @@ export function SiteHeader() {
   const active = useActiveSection(onHome ? navIds : []);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+  const pillRef = useRef<HTMLUListElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   useEffect(() => {
@@ -27,56 +35,114 @@ export function SiteHeader() {
     return () => window.removeEventListener('scroll', update);
   }, []);
 
-  // Close the small-screen menu on navigation and on Escape.
+  // The sliding indicator follows the section in view.
+  useBrowserLayoutEffect(() => {
+    const link = pillRef.current?.querySelector<HTMLElement>('[aria-current]');
+    setIndicator(link ? { left: link.offsetLeft, width: link.offsetWidth } : null);
+  }, [active]);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: close whenever the route changes
   useEffect(() => setMenuOpen(false), [pathname]);
+
+  // Full-screen menu: lock scroll, move focus in, close on Escape, return focus on close.
   useEffect(() => {
     if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    menuRef.current?.querySelector<HTMLElement>('a')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const toggle = toggleRef.current;
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+      toggle?.focus();
+    };
   }, [menuOpen]);
 
   return (
-    <header className="site-header" data-scrolled={scrolled || menuOpen}>
+    <header className="site-header" data-scrolled={scrolled}>
       <div className="site-header__inner">
         <Link to="/" className="site-header__mark" aria-label={`${site.name}, home`}>
           <span className="site-header__lamp" aria-hidden="true" />
-          {site.name}
+          <span>{site.name}</span>
         </Link>
 
-        <button
-          type="button"
-          className="site-header__toggle"
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? 'Close' : 'Menu'}
-        </button>
-
-        <nav id={menuId} className="site-header__nav" aria-label="Main" data-open={menuOpen}>
-          <ul role="list">
+        <nav className="pill-nav" aria-label="Main">
+          <ul ref={pillRef} role="list">
+            {indicator && (
+              <li
+                className="pill-nav__indicator"
+                aria-hidden="true"
+                style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }}
+              />
+            )}
             {navItems.map((item) => (
               <li key={item.id}>
-                <a
-                  href={`/#${item.id}`}
-                  aria-current={active === item.id ? 'location' : undefined}
-                  onClick={() => setMenuOpen(false)}
-                >
+                <a href={`/#${item.id}`} aria-current={active === item.id ? 'location' : undefined}>
                   {item.label}
                 </a>
               </li>
             ))}
-            {site.cv && (
-              <li>
-                <a className="site-header__cv" href={site.cv} download>
-                  Download CV
-                </a>
-              </li>
-            )}
           </ul>
         </nav>
+
+        <div className="site-header__actions">
+          {site.cv && (
+            <a className="pill-button pill-button--ghost" href={site.cv} download>
+              CV
+            </a>
+          )}
+          <a
+            className="pill-button site-header__cta"
+            href="/#contact"
+            aria-current={active === 'contact' ? 'location' : undefined}
+          >
+            Get in touch
+          </a>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="pill-button site-header__toggle"
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id={menuId}
+        ref={menuRef}
+        className="menu-overlay"
+        data-open={menuOpen}
+        hidden={!menuOpen}
+      >
+        <nav aria-label="Main menu">
+          <ol className="menu-overlay__list" role="list">
+            {menuItems.map((item, i) => (
+              <li key={item.id} style={{ '--i': i } as CSSProperties}>
+                <a href={`/#${item.id}`} onClick={() => setMenuOpen(false)}>
+                  <span className="menu-overlay__index" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <ul className="menu-overlay__profiles" role="list">
+          {site.links.map((link) => (
+            <li key={link.href}>
+              <ExternalLink href={link.href}>{link.label}</ExternalLink>
+            </li>
+          ))}
+        </ul>
       </div>
     </header>
   );

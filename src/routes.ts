@@ -33,7 +33,7 @@ export function metaFor(pathname: string): RouteMeta {
 /** Sections on the home page, in order. Drives the header and the section rail. */
 export const homeSections = [
   { id: 'top', label: 'Introduction' },
-  { id: 'practice', label: 'What I do' },
+  { id: 'practice', label: 'About' },
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },

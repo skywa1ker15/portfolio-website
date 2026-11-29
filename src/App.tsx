@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router';
+import { CursorRing } from './components/CursorRing';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { HomePage } from './pages/HomePage';
@@ -31,6 +32,7 @@ export function App() {
         </Routes>
       </main>
       <SiteFooter />
+      <CursorRing />
     </>
   );
 }

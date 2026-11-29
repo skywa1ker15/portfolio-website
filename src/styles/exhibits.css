@@ -39,8 +39,12 @@
       grid-column: 2;
     }
     .exhibit__name {
-      grid-row: 1 / span 2;
+      grid-row: 2 / span 2;
     }
+  }
+  .exhibit__index {
+    grid-column: 1 / -1;
+    color: color-mix(in oklab, var(--room) 80%, var(--bone));
   }
   .exhibit__name {
     font-size: clamp(3rem, 1rem + 7vw, 8rem);

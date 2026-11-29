@@ -79,6 +79,9 @@ function Shell({
     >
       <div className="exhibit__light" aria-hidden="true" />
       <header className="exhibit__head">
+        <p className="exhibit__index data">
+          {String(projects.indexOf(p) + 1).padStart(2, '0')} / {p.tagline}
+        </p>
         <h3 id={`${slug}-title`} className="exhibit__name">
           <span className="mask">
             <span className="mask__inner">{p.name}</span>

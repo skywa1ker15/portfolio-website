@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
+import { DotGlyph, type GlyphName } from '../components/DotGlyph';
 import {
   AfterHoursExhibit,
   GenesisExhibit,
@@ -9,18 +10,36 @@ import {
 import { ExternalLink } from '../components/ExternalLink';
 import { HeroField } from '../components/HeroField';
 import { SectionRail } from '../components/SectionRail';
+import { Telemetry } from '../components/Telemetry';
 import { certifications, education, experience, skillGroups } from '../content/career';
 import { projects } from '../content/projects';
 import { site } from '../content/site';
 
-/** A heading that rises out of a mask as it scrolls into view. */
-function Display({ id, children }: { id: string; children: ReactNode }) {
+/** Section heading: its place in the page, then a title that rises out of a mask. */
+function SectionHead({
+  index,
+  label,
+  id,
+  children,
+}: {
+  index: string;
+  label: string;
+  id: string;
+  children: ReactNode;
+}) {
   return (
-    <h2 id={id} className="display">
-      <span className="mask">
-        <span className="mask__inner">{children}</span>
-      </span>
-    </h2>
+    <div className="section-head">
+      <p className="section-head__index data" aria-hidden="true">
+        <span>{index}</span>
+        <span className="section-head__rule" />
+        <span>{label}</span>
+      </p>
+      <h2 id={id} className="display">
+        <span className="mask">
+          <span className="mask__inner">{children}</span>
+        </span>
+      </h2>
+    </div>
   );
 }
 
@@ -29,26 +48,29 @@ function Hero() {
   return (
     <section id="top" className="hero" aria-labelledby="hero-name">
       <div className="hero__light" aria-hidden="true" />
+      <p className="hero__creed">
+        Creator. Developer.
+        <br />
+        Experimentalist.
+      </p>
       <h1 id="hero-name" className="hero__name">
         <span className="hero__mask">
           <span className="hero__line">{first}</span>
         </span>{' '}
         <span className="hero__mask">
-          <span className="hero__line hero__line--offset">{last}</span>
+          <span className="hero__line">{last}</span>
         </span>
       </h1>
-      <div className="hero__intro">
+      <Telemetry />
+      <p className="hero__hint data" aria-hidden="true">
+        Move to disturb it. Click to send a pulse.
+      </p>
+      <div className="hero__row">
+        <div className="hero__who">
+          <p className="hero__role">{site.role}</p>
+          <p className="hero__where data">Meridian Group, {site.location}</p>
+        </div>
         <p className="hero__position">{site.positioning}</p>
-        <dl className="hero__facts data">
-          <div>
-            <dt>Now</dt>
-            <dd>{site.role}, Meridian Group</dd>
-          </div>
-          <div>
-            <dt>Based in</dt>
-            <dd>{site.location}</dd>
-          </div>
-        </dl>
         <div className="hero__actions">
           <a className="button button--primary" href="#work">
             See my work
@@ -58,29 +80,68 @@ function Hero() {
           </a>
         </div>
       </div>
-      <p className="hero__hint data" aria-hidden="true">
-        Move to disturb it. Click to send a pulse.
-      </p>
     </section>
   );
 }
 
-function Practice() {
+/** The real tools, drifting past as a transition out of the hero. */
+function Ticker() {
+  const items = skillGroups.flatMap((g) => g.skills);
+  const run = (hidden: boolean) => (
+    <ul className="ticker__run" role="list" aria-hidden={hidden || undefined}>
+      {items.map((t) => (
+        <li key={t}>{t}</li>
+      ))}
+    </ul>
+  );
   return (
-    <section id="practice" className="section practice" aria-labelledby="practice-title">
-      <Display id="practice-title">Two practices, one habit</Display>
-      <p className="section__lead reveal">
-        I work in AI, automation and data. In my own time I build simulations and games. Both run on
-        the same habit: build it, measure it, test it, ship it.
-      </p>
+    <section className="ticker" aria-label="Tools I work with">
+      <div className="ticker__track">
+        {run(false)}
+        {run(true)}
+      </div>
+    </section>
+  );
+}
+
+const loop: { glyph: GlyphName; name: string; text: string }[] = [
+  { glyph: 'build', name: 'Build', text: 'Design the system and write it, end to end.' },
+  { glyph: 'measure', name: 'Measure', text: 'Profile it on real hardware and keep the numbers.' },
+  {
+    glyph: 'test',
+    name: 'Test',
+    text: 'Automated tests, headless simulations and browser checks.',
+  },
+  { glyph: 'ship', name: 'Ship', text: 'Deploy it somewhere people can actually use it.' },
+];
+
+function About() {
+  return (
+    <section id="practice" className="section about" aria-labelledby="practice-title">
+      <SectionHead index="01" label="About" id="practice-title">
+        Hello. I’m Rushil.
+      </SectionHead>
+      <div className="about__intro">
+        <p className="about__lead reveal">
+          I am based in {site.location}. I graduated in {education.year} with a BSc in Information
+          Technology, majoring in data science, and I now work as an AI &amp; Automation Specialist
+          at Meridian Group.
+        </p>
+        <p className="about__body reveal">
+          I am drawn to artificial intelligence, machine learning, automation and data, and to the
+          creative side of technology: simulations, interactive experiences and games. I learn by
+          building, so most of what I know shows up in something I have made.
+        </p>
+      </div>
+
       <div className="practice__columns">
         <article className="practice__side reveal">
           <p className="practice__kicker data">At work</p>
           <h3>AI, automation and data</h3>
           <p>
             At Meridian Group I apply AI tools and automation to business work, build Excel-based
-            data processing and solve technical problems for people on site and remotely. My degree
-            is in data science, so Python, SQL, machine learning and analytics are home ground.
+            data processing and solve technical problems for people on site and remotely. Python,
+            SQL, machine learning and analytics are home ground.
           </p>
         </article>
         <article className="practice__side reveal">
@@ -93,17 +154,87 @@ function Practice() {
           </p>
         </article>
       </div>
+
+      <div className="loop">
+        <h3 className="loop__title">Two practices, one loop</h3>
+        <ol className="loop__grid">
+          {loop.map((step, i) => (
+            <li key={step.name} className="loop__cell reveal">
+              <span className="loop__index data">{String(i + 1).padStart(2, '0')}</span>
+              <DotGlyph name={step.glyph} />
+              <span className="loop__name">{step.name}</span>
+              <span className="loop__text">{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
+  );
+}
+
+const previews: Record<string, string> = {
+  'velocity-shift': '/media/vs-verticality-480.webp',
+  genesis: '/media/gen-world-480.webp',
+  momentum: '/media/mom-test-chamber-480.webp',
+  'after-hours': '/media/ah-night-480.webp',
+};
+
+/** Every project at a glance; hovering a row floats its frame beside the cursor. */
+function ProjectIndex() {
+  const [hovered, setHovered] = useState<string | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const src = hovered ? previews[hovered] : undefined;
+  return (
+    <div className="project-index">
+      <ol
+        className="project-index__list"
+        onPointerMove={(e) => {
+          const el = previewRef.current;
+          if (el && e.pointerType === 'mouse') {
+            el.style.transform = `translate3d(${e.clientX + 24}px, ${e.clientY - 90}px, 0)`;
+          }
+        }}
+        onPointerLeave={() => setHovered(null)}
+      >
+        {projects.map((p, i) => (
+          <li key={p.slug}>
+            <a
+              href={`#project-${p.slug}`}
+              className="project-index__row"
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(p.slug)}
+            >
+              <span className="project-index__num data">{String(i + 1).padStart(2, '0')}</span>
+              <span className="project-index__name">{p.name}</span>
+              <span className="project-index__tag">{p.tagline}</span>
+              <span className="project-index__status data" data-live={p.live}>
+                {p.live ? 'Live' : p.tier === 'case-study' ? 'Complete' : 'In progress'}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div
+        ref={previewRef}
+        className="project-index__preview"
+        data-visible={Boolean(src)}
+        aria-hidden="true"
+      >
+        {src && <img src={src} alt="" width={480} height={270} />}
+      </div>
+    </div>
   );
 }
 
 function Work() {
   return (
     <section id="work" className="section work" aria-labelledby="work-title">
-      <Display id="work-title">Selected work</Display>
+      <SectionHead index="02" label="Work" id="work-title">
+        Selected work
+      </SectionHead>
       <p className="section__lead reveal">
         Systems I designed, built and tested myself. Each one says exactly how finished it is.
       </p>
+      <ProjectIndex />
       <VelocityExhibit />
       <GenesisExhibit />
       <MomentumExhibit />
@@ -122,7 +253,9 @@ function Work() {
 function Experience() {
   return (
     <section id="experience" className="section" aria-labelledby="experience-title">
-      <Display id="experience-title">Experience</Display>
+      <SectionHead index="03" label="Experience" id="experience-title">
+        Experience
+      </SectionHead>
       <ol className="timeline" role="list">
         {experience.map((role) => (
           <li key={role.organisation} className="timeline__item reveal" data-current={role.current}>
@@ -151,7 +284,9 @@ function Skills() {
   const nameOf = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug;
   return (
     <section id="skills" className="section" aria-labelledby="skills-title">
-      <Display id="skills-title">Skills</Display>
+      <SectionHead index="04" label="Skills" id="skills-title">
+        Skills
+      </SectionHead>
       <div className="skills">
         {sides.map((side) => (
           <div key={side.key} className="skills__side">
@@ -189,7 +324,9 @@ function Skills() {
 function Education() {
   return (
     <section id="education" className="section" aria-labelledby="education-title">
-      <Display id="education-title">Education</Display>
+      <SectionHead index="05" label="Education" id="education-title">
+        Education
+      </SectionHead>
       <div className="education">
         <div className="reveal">
           <h3>{education.degree}</h3>
@@ -214,19 +351,46 @@ function Education() {
 }
 
 function Contact() {
+  const [github, linkedin] = [
+    site.links.find((l) => l.label === 'GitHub'),
+    site.links.find((l) => l.label === 'LinkedIn'),
+  ];
   return (
     <section id="contact" className="section contact" aria-labelledby="contact-title">
-      <div className="contact__light" aria-hidden="true" />
-      <Display id="contact-title">Get in touch</Display>
-      <p className="section__lead reveal">
-        I am interested in roles and collaborations in AI, automation, data and software. LinkedIn
-        is the quickest way to reach me.
-      </p>
-      {site.email && (
-        <p className="contact__email">
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+      <div className="contact__banner">
+        <div className="contact__flare" aria-hidden="true" />
+        <p className="section-head__index data" aria-hidden="true">
+          <span>06</span>
+          <span className="section-head__rule" />
+          <span>Contact</span>
         </p>
-      )}
+        <h2 id="contact-title" className="contact__title">
+          <span className="mask">
+            <span className="mask__inner">Have something worth building?</span>
+          </span>
+        </h2>
+        <p className="contact__lead">
+          I am interested in roles and collaborations in AI, automation, data and software. LinkedIn
+          is the quickest way to reach me.
+        </p>
+        {site.email && (
+          <p className="contact__email">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        )}
+        <div className="contact__actions">
+          {linkedin && (
+            <ExternalLink className="button button--signal" href={linkedin.href}>
+              Message me on LinkedIn
+            </ExternalLink>
+          )}
+          {github && (
+            <ExternalLink className="button" href={github.href}>
+              See my code on GitHub
+            </ExternalLink>
+          )}
+        </div>
+      </div>
       <ul className="contact__links" role="list">
         {site.links.map((link) => (
           <li key={link.href} className="reveal">
@@ -245,11 +409,15 @@ export function HomePage() {
   return (
     <>
       <HeroField />
+      <div className="guides" aria-hidden="true" />
+      <div className="page-grid page-grid--hero">
+        <Hero />
+      </div>
+      <Ticker />
       <div className="page-grid">
         <SectionRail />
         <div className="page-grid__content">
-          <Hero />
-          <Practice />
+          <About />
           <Work />
           <Experience />
           <Skills />

@@ -15,6 +15,8 @@ export interface Project {
   slug: string;
   name: string;
   tier: ProjectTier;
+  /** Two or three words: what kind of thing it is. */
+  tagline: string;
   /** One line: what it is. */
   summary: string;
   /** Current state, in plain words. */
@@ -30,6 +32,7 @@ export const projects: Project[] = [
     slug: 'velocity-shift',
     name: 'Velocity: Shift',
     tier: 'case-study',
+    tagline: 'Browser movement game',
     summary:
       'A first-person movement game for the browser: sprint, slide, dash, wall-run and vault through shifting courses, then race your own ghost.',
     status: 'Live and playable, with a campaign expansion in development',
@@ -44,6 +47,7 @@ export const projects: Project[] = [
     slug: 'genesis',
     name: 'Genesis',
     tier: 'case-study',
+    tagline: 'Artificial-life world',
     summary:
       'A persistent artificial world that evolves in the cloud every hour, whether or not anyone is watching. Creatures carry genomes, hunt, graze, breed and pass traits on.',
     status: 'Phases 1 and 2 of 8 deployed',
@@ -55,6 +59,7 @@ export const projects: Project[] = [
     slug: 'momentum',
     name: 'Momentum',
     tier: 'case-study',
+    tagline: '3D physics laboratory',
     summary:
       'A 3D physics sandbox set in an experimental laboratory: materials, joints, gravity fields, fracture, explosions and buoyancy, all acting on a real physics engine.',
     status: 'Complete: all seven development phases finished and tested',
@@ -66,6 +71,7 @@ export const projects: Project[] = [
     slug: 'after-hours',
     name: 'After Hours',
     tier: 'workshop',
+    tagline: 'Fantasy shop-management RPG',
     summary:
       'A fantasy shop-management RPG: run a forgotten merchant shop in the town of Hollowmere by day, explore by night, and piece together what the previous owner left behind.',
     status: 'Foundation and explorable world built; gameplay is next',
@@ -77,6 +83,7 @@ export const projects: Project[] = [
     slug: 'reality-break',
     name: 'Reality Break',
     tier: 'workshop',
+    tagline: 'Multiplayer physics party game',
     summary:
       'A multiplayer physics party game for Roblox: up to 12 players survive a floating arena whose laws of physics change every 25 to 40 seconds.',
     status: 'Playable core built and in testing; the experience is private',

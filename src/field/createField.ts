@@ -19,6 +19,15 @@ export interface FieldOptions {
   reducedMotion: boolean;
   /** Called once if WebGL fails at any point, so the page can fall back to CSS light. */
   onFail: () => void;
+  /** Called a few times a second with live, measured numbers for the telemetry panels. */
+  onStats?: (stats: FieldStats) => void;
+}
+
+export interface FieldStats {
+  particles: number;
+  frameMs: number;
+  probe: [number, number] | null;
+  phase: 'forming' | 'organism' | 'streaming' | 'data surface';
 }
 
 export interface FieldHandle {
@@ -149,15 +158,16 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     uniforms.uScale.value = (h * dpr) / (2 * Math.tan((FOV * Math.PI) / 360));
-    // Landscape frames: the organism sits right of the name, sized to the space.
-    // Portrait frames: it sits above the name, fitted to the width.
+    // The organism is the glowing core the name is set around: centred,
+    // fitted to whichever of width or height is tighter.
     const halfWidth = Math.tan((FOV * Math.PI) / 360) * CAMERA_Z * camera.aspect;
+    const halfHeight = Math.tan((FOV * Math.PI) / 360) * CAMERA_Z;
     if (camera.aspect >= 1.15) {
-      uniforms.uOffset.value.set(Math.min(2.35, halfWidth * 0.62), 0.3, -0.4);
-      uniforms.uBodyScale.value = Math.min(1, (halfWidth * 0.42) / 1.45);
+      uniforms.uOffset.value.set(0, 0.25, -0.6);
+      uniforms.uBodyScale.value = Math.min(1.05, (halfHeight * 0.78) / 1.1);
     } else {
-      uniforms.uOffset.value.set(0, 1.05, 0);
-      uniforms.uBodyScale.value = Math.min(1, (halfWidth * 0.95) / 1.45);
+      uniforms.uOffset.value.set(0, 0.35, -0.4);
+      uniforms.uBodyScale.value = Math.min(1, (halfWidth * 0.9) / 1.45);
     }
   }
   resize();
@@ -242,6 +252,7 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
 
     renderer.render(scene, camera);
     adaptQuality(dt);
+    reportStats(dt);
 
     // Nothing visible: stop until the reader scrolls back.
     if (u.uFade.value < 0.01 && fadeTarget === 0) {
@@ -277,6 +288,31 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
     } else {
       geometry.setDrawRange(0, Math.floor(count * 0.55));
     }
+  }
+
+  let statTimer = 0;
+  let smoothMs = 16;
+  function reportStats(dt: number) {
+    smoothMs += (dt * 1000 - smoothMs) * 0.1;
+    statTimer += dt;
+    if (!options.onStats || statTimer < 0.25) return;
+    statTimer = 0;
+    const u = uniforms;
+    const drawn =
+      geometry.drawRange.count === Number.POSITIVE_INFINITY ? count : geometry.drawRange.count;
+    options.onStats({
+      particles: Math.min(drawn, count),
+      frameMs: smoothMs,
+      probe: u.uProbe.value > 0.2 ? [u.uPointer.value.x, u.uPointer.value.y] : null,
+      phase:
+        u.uIntro.value < 1
+          ? 'forming'
+          : u.uMorph.value < 0.05
+            ? 'organism'
+            : u.uMorph.value < 0.95
+              ? 'streaming'
+              : 'data surface',
+    });
   }
 
   function start() {

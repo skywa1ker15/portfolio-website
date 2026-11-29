@@ -34,7 +34,12 @@ export function HeroField() {
       import('../field/createField')
         .then(({ createField }) => {
           if (cancelled) return;
-          const handle = createField(canvas, { reducedMotion, onFail: () => setState('off') });
+          const handle = createField(canvas, {
+            reducedMotion,
+            onFail: () => setState('off'),
+            onStats: (stats) =>
+              window.dispatchEvent(new CustomEvent('field:stats', { detail: stats })),
+          });
           destroy = handle.destroy;
           setState((s) => (s === 'off' ? s : reducedMotion ? 'still' : 'live'));
         })

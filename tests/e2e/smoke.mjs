@@ -94,15 +94,19 @@ try {
   const mobile = await browser.newPage({ viewport: viewports[2] });
   await mobile.goto(BASE);
   await mobile.getByRole('button', { name: 'Menu' }).click();
+  const menuLink = mobile.locator('.menu-overlay').getByRole('link', { name: /Contact/ });
+  check(await menuLink.isVisible(), 'mobile: menu shows links');
   check(
-    await mobile.getByRole('link', { name: 'Contact' }).isVisible(),
-    'mobile: menu shows links',
+    await mobile.evaluate(() => document.activeElement?.closest('.menu-overlay') !== null),
+    'mobile: focus moves into the menu',
   );
+  await mobile.waitForTimeout(700);
   await mobile.screenshot({ path: 'test-results/mobile-menu.png' });
   await mobile.keyboard.press('Escape');
+  check(!(await menuLink.isVisible()), 'mobile: Escape closes menu');
   check(
-    !(await mobile.getByRole('link', { name: 'Contact' }).isVisible()),
-    'mobile: Escape closes menu',
+    await mobile.evaluate(() => document.activeElement?.textContent === 'Menu'),
+    'mobile: focus returns to the menu button',
   );
   await mobile.close();
 
@@ -118,7 +122,10 @@ try {
 
   // Prerendered HTML carries the real content and metadata without JavaScript.
   const html = await (await fetch(BASE)).text();
-  check(html.includes('Two practices, one habit'), 'html: content is prerendered');
+  check(
+    html.includes('Selected work') && html.includes('Have something worth building?'),
+    'html: content is prerendered',
+  );
   check(/<meta name="description" content="Rushil Byroo is/.test(html), 'html: description set');
   check(html.includes('og:title'), 'html: Open Graph tags present');
 

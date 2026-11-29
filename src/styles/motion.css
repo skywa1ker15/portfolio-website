@@ -16,20 +16,45 @@
     .hero__mask + .hero__mask .hero__line {
       animation-delay: 0.32s;
     }
-    .hero__intro > * {
+    .hero__row > *,
+    .hero__creed,
+    .telemetry {
       animation: fade-up 1s var(--ease-out) both;
     }
-    .hero__intro > :nth-child(1) {
-      animation-delay: 0.75s;
+    .hero__creed {
+      animation-delay: 0.6s;
     }
-    .hero__intro > :nth-child(2) {
-      animation-delay: 0.9s;
+    .hero__row > :nth-child(1) {
+      animation-delay: 0.8s;
     }
-    .hero__intro > :nth-child(3) {
-      animation-delay: 1.05s;
+    .hero__row > :nth-child(2) {
+      animation-delay: 0.92s;
+    }
+    .hero__row > :nth-child(3) {
+      animation-delay: 1.04s;
+    }
+    .telemetry {
+      animation-delay: 2.6s;
     }
     .hero__hint {
       animation: fade 1.2s ease 2.8s both;
+    }
+    .hero__row {
+      animation: rule-in 1.4s var(--ease-out) 0.5s both;
+    }
+
+    /* --- ambient: the stack drifts past; it stops on hover so it can be read */
+    .ticker__track {
+      animation: ticker 60s linear infinite;
+    }
+    .ticker:hover .ticker__track {
+      animation-play-state: paused;
+    }
+
+    /* --- the small-screen menu arrives line by line */
+    .menu-overlay[data-open="true"] .menu-overlay__list li {
+      animation: fade-up 0.6s var(--ease-out) both;
+      animation-delay: calc(var(--i) * 60ms + 80ms);
     }
 
     /* --- micro-interactions */
@@ -70,6 +95,11 @@
         animation: wipe linear both;
         animation-timeline: view();
         animation-range: entry 0% cover 35%;
+      }
+      .section-head__rule {
+        animation: draw linear both;
+        animation-timeline: view();
+        animation-range: entry 20% entry 80%;
       }
       .exhibit__light {
         animation: lamp-on linear both;
@@ -135,6 +165,22 @@
     from {
       opacity: 0;
       transform: translateY(2rem);
+    }
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+  @keyframes rule-in {
+    from {
+      border-top-color: transparent;
     }
   }
   @keyframes fade {

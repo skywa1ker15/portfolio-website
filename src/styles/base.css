@@ -136,6 +136,14 @@
     border: 0;
   }
 
+  /* Round dots, not square pixels, wherever the dot-matrix face appears. */
+  .hero__name,
+  .telemetry__value,
+  .ticker__run li,
+  .site-footer__wordmark {
+    font-variation-settings: "ROND" 100;
+  }
+
   .data {
     font-family: var(--font-data);
     font-size: var(--step--1);

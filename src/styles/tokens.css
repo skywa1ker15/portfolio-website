@@ -32,6 +32,7 @@
     /* Type families */
     --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
     --font-body: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-dot: "Doto Variable", "Geist Mono Variable", ui-monospace, monospace;
     --font-data: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
 
     /*
