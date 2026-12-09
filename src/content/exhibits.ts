@@ -2,10 +2,9 @@ import type { MediaName } from '../components/Picture';
 
 /**
  * What each project's exhibit shows. Every claim was checked against the
- * project's README, roadmap, changelog or dev log on 29 Nov 2026. Every
- * image is a genuine capture: Velocity: Shift frames come from its repository,
- * Genesis and Momentum frames were captured from their own production builds,
- * After Hours frames come from its project files.
+ * project's README or project-state notes on 9 Dec 2026. Every image is a
+ * genuine capture: Velocity: Shift frames come from its repository, Genesis
+ * frames were captured from its own production build during era 1.
  */
 
 export interface Frame {
@@ -14,13 +13,8 @@ export interface Frame {
   caption: string;
 }
 
-export interface Readout {
-  value: string;
-  label: string;
-}
-
 export const velocityShift = {
-  room: '#38d6e8',
+  room: '#4cc9ff',
   frames: [
     {
       media: 'vs-verticality',
@@ -77,11 +71,11 @@ export const velocityShift = {
 };
 
 export const genesis = {
-  room: '#5fd38d',
+  room: '#5fe3a1',
   hero: {
     media: 'gen-world',
     alt: 'A generated island seen from above: snow-capped mountains, lakes, rivers lined with forest and dry grassland',
-    caption: 'A preview world generated on the device: year 1, day 10, 1,582 creatures',
+    caption: 'The era 1 island in the 3D viewer: year 1, day 10, 1,582 creatures',
   } satisfies Frame,
   layers: [
     {
@@ -98,89 +92,44 @@ export const genesis = {
   pipeline: [
     {
       name: 'GitHub Actions',
-      role: 'Every hour: load the last checkpoint, simulate up to now, commit atomically',
+      role: 'Three times a day: load the checkpoint, simulate up to now, draw the day’s picture',
     },
-    { name: 'Cloudflare D1', role: 'Checkpoints, the chronicle, statistics and the run log' },
     {
-      name: 'Pages and API',
-      role: 'The 3D viewer and installable app, reading persisted state only',
+      name: 'World-data branch',
+      role: 'The whole world as plain files: checkpoint, chronicle, statistics and run log',
+    },
+    {
+      name: 'GitHub Pages',
+      role: 'The 3D island and a day-by-day timeline with a timelapse',
     },
   ],
   points: [
-    'A deterministic engine in pure TypeScript: the same snapshot and tick count always produce the same world.',
-    'The world clock is tied to real time, one world year per real day, and missed runs catch up on their own.',
-    'The runner uses leases and compare-and-swap commits, so overlapping runs cannot corrupt the world.',
-    'Creatures carry genomes and pass traits to their young. No AI service or paid API runs at any point.',
+    'The world clock is tied to real time, one world year per real day, and missed days are made up on the next run.',
+    'Every birth copies the parents’ genes with occasional errors. Populations that drift far from their founders become new kinds, and isolated groups split off.',
+    'Creatures learn in life, from foraging and hunting skill to where water was found, and pass some of it to their young.',
+    'Nothing outside GitHub is used: no database, no API key and no AI service.',
   ],
-  preview: 'https://genesis-world.pages.dev/?preview',
 };
 
-export const momentum = {
-  room: '#dfe6ee',
-  hero: {
-    media: 'mom-test-chamber',
-    alt: 'Test Chamber 01: a lit laboratory floor with stacked blocks, cylinders and spheres ready to be thrown',
-    caption: 'Test Chamber 01',
-  } satisfies Frame,
-  frames: [
+export const ultronCapture = {
+  room: '#b79bff',
+  icon: '/icons/ultron-capture.webp',
+  pipeline: [
     {
-      media: 'mom-gravity-lab',
-      alt: 'The Gravity Laboratory with a purple gravity zone, floating objects and a field marker on the floor',
-      caption: 'Gravity Laboratory',
+      name: 'Capture',
+      role: 'Paste, type or share from any app. The original text is saved first',
     },
     {
-      media: 'mom-destruction-arena',
-      alt: 'The Destruction Arena with a wrecking ball, breakable walls and glass panes',
-      caption: 'Destruction Arena',
+      name: 'Organise',
+      role: 'On-device analysis files it, titles it, tags it and pulls out tasks and deadlines',
     },
-  ] satisfies Frame[],
-  readouts: [
-    { value: '6.6 → 2.8 ms', label: 'A 40-fragment break, after object pooling' },
-    { value: '0.166 → 0.061 ms', label: 'Cost of spawning one object' },
-    { value: '0.10 ms', label: 'A 200-body physics step once bodies rest' },
-    { value: '8', label: 'Materials, from steel to ice' },
-  ] satisfies Readout[],
+    { name: 'Connect', role: 'Related entries are linked into a knowledge graph you can explore' },
+    { name: 'Ask', role: 'An assistant answers only from what you captured, citing each entry' },
+  ],
   points: [
-    'Havok is the single source of truth: game code applies forces and impulses and never moves bodies itself.',
-    'Fracture driven by impact strength and hardness; fragments conserve mass and momentum and can break again.',
-    'The physics core runs under a headless engine with the real Havok WASM, so it is tested without a GPU.',
-    'A built-in benchmark measures average and 1% low frame rates and suggests a quality preset for the machine.',
+    'Local first: everything lives in an on-device SQLite database and works fully offline.',
+    'AI is optional. Gemini, Claude, OpenAI, a local model or your own relay can refine the on-device result, and a rewrite is accepted only if no numbers, links or addresses are lost.',
+    'Search by keyword and by meaning: “my laptop graphics card” finds “RTX 2050”.',
+    'Exports to JSON, CSV and a Markdown archive with one file per entry, ready for Obsidian. API keys are encrypted with the Android Keystore and never exported.',
   ],
-  captureNote:
-    'Frames captured from the production build in a headless browser with software rendering, so they show the low quality preset.',
-};
-
-export const afterHours = {
-  room: '#f0a64a',
-  times: [
-    {
-      media: 'ah-day',
-      alt: 'The merchant shop by day: sunlight on honey-coloured floorboards, shelves of potions and a counter',
-      caption: 'Day',
-    },
-    {
-      media: 'ah-dusk',
-      alt: 'The same shop at dusk, the light turning amber and long',
-      caption: 'Dusk',
-    },
-    {
-      media: 'ah-night',
-      alt: 'The shop at night, lit by candles and a green glow from a potion stand',
-      caption: 'Night',
-    },
-  ] satisfies Frame[],
-  built: [
-    'An explorable building and street: shop floor, alchemy workshop, storeroom, living quarters, basement and Market Street, each lit for day and night.',
-    'Every sprite is rendered from the project’s own Blender scripts, with colour, normal and shadow passes. No third-party art.',
-    'A mystery told by the rooms: the grandfather’s journal, two clocks stopped at midnight, and a sealed basement door gouged from the inside.',
-  ],
-  planned:
-    'Planned, not built yet: the player character and interaction come next, then the story, night exploration and combat.',
-};
-
-export const realityBreak = {
-  built:
-    'Built and in testing: the lobby, matchmaking, arena, round timer, elimination and an overtime where the void rises.',
-  planned:
-    'Planned: twenty reality events, from gravity flips to vanishing platforms and shrinking players.',
 };

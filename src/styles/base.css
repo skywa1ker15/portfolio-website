@@ -118,7 +118,7 @@
   }
 
   ::selection {
-    background: var(--sodium);
+    background: var(--accent);
     color: var(--graphite);
   }
 }

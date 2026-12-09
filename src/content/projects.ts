@@ -1,10 +1,8 @@
 /**
  * Projects, as verified against each repository and its documentation on
- * 29 Nov 2026. Status lines describe what exists, never what is planned.
- * Omniverse is deliberately absent until material for it is supplied.
+ * 9 Dec 2026. Status lines describe what exists, never what is planned.
+ * Projects without public material yet are listed by name only.
  */
-
-export type ProjectTier = 'case-study' | 'workshop';
 
 export interface ProjectLink {
   label: string;
@@ -14,7 +12,6 @@ export interface ProjectLink {
 export interface Project {
   slug: string;
   name: string;
-  tier: ProjectTier;
   /** Two or three words: what kind of thing it is. */
   tagline: string;
   /** One line: what it is. */
@@ -27,15 +24,15 @@ export interface Project {
   links: ProjectLink[];
 }
 
+/** The projects shown in depth. */
 export const projects: Project[] = [
   {
     slug: 'velocity-shift',
     name: 'Velocity: Shift',
-    tier: 'case-study',
     tagline: 'Browser movement game',
     summary:
       'A first-person movement game for the browser: sprint, slide, dash, wall-run and vault through shifting courses, then race your own ghost.',
-    status: 'Live and playable, with a campaign expansion in development',
+    status: 'Live and playable in the browser',
     live: true,
     stack: ['TypeScript', 'React', 'Three.js', 'Rapier physics', 'Vite', 'Vitest', 'Playwright'],
     links: [
@@ -46,49 +43,120 @@ export const projects: Project[] = [
   {
     slug: 'genesis',
     name: 'Genesis',
-    tier: 'case-study',
     tagline: 'Artificial-life world',
     summary:
-      'A persistent artificial world that evolves in the cloud every hour, whether or not anyone is watching. Creatures carry genomes, hunt, graze, breed and pass traits on.',
-    status: 'Phases 1 and 2 of 8 deployed',
+      'A persistent artificial world that advances three times a day, whether or not anyone is watching. Creatures carry genomes, hunt, graze, breed, learn and evolve into new kinds.',
+    status: 'Live: phases 1 to 3 of 8 deployed, with learning and creature visuals',
     live: true,
-    stack: ['TypeScript', 'Three.js', 'Cloudflare Pages', 'Cloudflare D1', 'GitHub Actions'],
-    links: [{ label: 'Source', href: 'https://github.com/skywa1ker15/Genisis' }],
+    stack: ['TypeScript', 'Three.js', 'GitHub Actions', 'GitHub Pages'],
+    links: [
+      { label: 'Visit the island', href: 'https://skywa1ker15.github.io/Genisis/' },
+      { label: 'Daily timeline', href: 'https://skywa1ker15.github.io/Genisis/timeline.html' },
+      { label: 'Source', href: 'https://github.com/skywa1ker15/Genisis' },
+    ],
   },
   {
-    slug: 'momentum',
-    name: 'Momentum',
-    tier: 'case-study',
-    tagline: '3D physics laboratory',
+    slug: 'ultron-capture',
+    name: 'Ultron Capture',
+    tagline: 'AI knowledge vault',
     summary:
-      'A 3D physics sandbox set in an experimental laboratory: materials, joints, gravity fields, fracture, explosions and buoyancy, all acting on a real physics engine.',
-    status: 'Complete: all seven development phases finished and tested',
-    live: false,
-    stack: ['TypeScript', 'Babylon.js', 'Havok physics', 'Vite', 'Vitest'],
-    links: [{ label: 'Source', href: 'https://github.com/skywa1ker15/momentum' }],
+      'An Android knowledge organiser. Drop in thoughts, research, code or links and it files, titles, tags and links each one into a vault you can search by meaning, explore as a graph and export to Obsidian.',
+    status: 'Installable APK, built and tested on every push',
+    live: true,
+    stack: ['Kotlin', 'Jetpack Compose', 'Room and SQLite', 'WorkManager', 'GitHub Actions'],
+    links: [{ label: 'Source', href: 'https://github.com/skywa1ker15/Ultron' }],
+  },
+];
+
+export interface MobileApp {
+  slug: string;
+  name: string;
+  kind: 'Game' | 'App';
+  /** One line: what it is. */
+  summary: string;
+  /** What it is built with, in a few words. */
+  built: string;
+  /** Present when the repository is public. */
+  source?: string;
+}
+
+/** Android apps and games, shown briefly: none is on Google Play yet. */
+export const mobileSlug = 'mobile';
+export const mobileTitle = 'Mobile apps and games';
+export const mobileStatus = 'Built for Android. Not on Google Play yet.';
+
+export const mobile: MobileApp[] = [
+  {
+    slug: '2048',
+    name: '2048: Unlocked',
+    kind: 'Game',
+    summary: 'A neon-arcade 2048 with six modes, ten themes and fully synthesised audio.',
+    built: 'React, TypeScript, Capacitor',
+    source: 'https://github.com/skywa1ker15/2048',
   },
   {
-    slug: 'after-hours',
-    name: 'After Hours',
-    tier: 'workshop',
-    tagline: 'Fantasy shop-management RPG',
-    summary:
-      'A fantasy shop-management RPG: run a forgotten merchant shop in the town of Hollowmere by day, explore by night, and piece together what the previous owner left behind.',
-    status: 'Foundation and explorable world built; gameplay is next',
-    live: false,
-    stack: ['Godot 4.5', 'GDScript', 'Blender', 'Python'],
-    links: [],
+    slug: 'placement',
+    name: 'Placement',
+    kind: 'Game',
+    summary: 'An offline block puzzle on an 8×8 board: clear rows and columns and chain combos.',
+    built: 'React, TypeScript, Canvas, Capacitor',
+    source: 'https://github.com/skywa1ker15/Placement',
   },
   {
-    slug: 'reality-break',
-    name: 'Reality Break',
-    tier: 'workshop',
-    tagline: 'Multiplayer physics party game',
+    slug: 'dinoqueens',
+    name: 'DinoQueens',
+    kind: 'Game',
     summary:
-      'A multiplayer physics party game for Roblox: up to 12 players survive a floating arena whose laws of physics change every 25 to 40 seconds.',
-    status: 'Playable core built and in testing; the experience is private',
-    live: false,
-    stack: ['Roblox', 'Luau', 'Rojo'],
-    links: [],
+      'A cosy queens logic puzzle: one dino in every row, column and colour region, none touching.',
+    built: 'Godot 4, GDScript',
+    source: 'https://github.com/skywa1ker15/DinoQueens',
   },
+  {
+    slug: 'squish',
+    name: 'Squish',
+    kind: 'Game',
+    summary: 'An endless arcade run as a soft-body jelly blob you steer, squeeze, split and merge.',
+    built: 'Godot 4, GDScript',
+    source: 'https://github.com/skywa1ker15/Squish-',
+  },
+  {
+    slug: 'sushi-stack',
+    name: 'Sushi Stack',
+    kind: 'Game',
+    summary: 'A 3D tower-stacker: sushi slides in from alternating sides; tap to drop it.',
+    built: 'Three.js, JavaScript, Android WebView',
+    source: 'https://github.com/skywa1ker15/Sushi-Stack',
+  },
+  {
+    slug: 'daylight',
+    name: 'Daylight',
+    kind: 'App',
+    summary: 'A habits and routines app with a daily reset and insights. Make today count.',
+    built: 'Flutter, Dart, Drift',
+    source: 'https://github.com/skywa1ker15/Daylight',
+  },
+];
+
+export interface EarlyProject {
+  slug: string;
+  name: string;
+  status: string;
+}
+
+/** Named, but with nothing public to show yet. Nothing is claimed beyond the name. */
+export const early: EarlyProject[] = [
+  { slug: 'dead-frequency', name: 'Dead Frequency', status: 'In early development' },
+  { slug: 'low-ram-os', name: 'Low RAM OS', status: 'In early development' },
+];
+
+/** Every entry of the work index, in page order. Anchors are `project-<slug>`. */
+export const workIndex: { slug: string; name: string; tagline: string; state: string }[] = [
+  ...projects.map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    tagline: p.tagline,
+    state: p.live ? 'Live' : 'Complete',
+  })),
+  { slug: mobileSlug, name: mobileTitle, tagline: `${mobile.length} for Android`, state: 'Built' },
+  ...early.map((e) => ({ slug: e.slug, name: e.name, tagline: e.status, state: 'Early' })),
 ];

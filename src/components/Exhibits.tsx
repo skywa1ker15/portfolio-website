@@ -1,6 +1,15 @@
-import { type CSSProperties, type ReactNode, useState } from 'react';
-import { afterHours, genesis, momentum, realityBreak, velocityShift } from '../content/exhibits';
-import { type Project, projects } from '../content/projects';
+import type { CSSProperties, ReactNode } from 'react';
+import { genesis, ultronCapture, velocityShift } from '../content/exhibits';
+import {
+  early,
+  mobile,
+  mobileSlug,
+  mobileStatus,
+  mobileTitle,
+  type Project,
+  projects,
+  workIndex,
+} from '../content/projects';
 import { ExternalLink } from './ExternalLink';
 import { Picture } from './Picture';
 
@@ -29,8 +38,8 @@ function Stack({ p }: { p: Project }) {
   );
 }
 
-function Links({ p, extra }: { p: Project; extra?: { label: string; href: string }[] }) {
-  const links = [...(extra ?? []), ...p.links];
+function Links({ p }: { p: Project }) {
+  const links = p.links;
   if (links.length === 0) return null;
   return (
     <ul className="exhibit__links" role="list">
@@ -55,6 +64,21 @@ function Points({ items }: { items: string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Hands the reader on to the next entry of the work index. */
+function NextLink({ slug }: { slug: string }) {
+  const next = workIndex[workIndex.findIndex((w) => w.slug === slug) + 1];
+  if (!next) return null;
+  return (
+    <a className="next-link" href={`#project-${next.slug}`} data-spot>
+      <span className="next-link__label data">Next</span>
+      <span className="next-link__name">{next.name}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M6 13l6 6 6-6" />
+      </svg>
+    </a>
   );
 }
 
@@ -91,6 +115,7 @@ function Shell({
         <p className="exhibit__summary reveal">{p.summary}</p>
       </header>
       {children}
+      <NextLink slug={slug} />
     </article>
   );
 }
@@ -159,44 +184,90 @@ export function GenesisExhibit() {
         <Points items={genesis.points} />
         <div className="exhibit__meta">
           <Stack p={p} />
-          <Links p={p} extra={[{ label: 'Open a preview world', href: genesis.preview }]} />
+          <Links p={p} />
         </div>
       </div>
     </Shell>
   );
 }
 
-export function MomentumExhibit() {
-  const p = project('momentum');
+/** Decorative: entries joining into a graph. Positions are fixed, not data. */
+const graphNodes = [
+  [60, 150, 7],
+  [150, 70, 10],
+  [170, 210, 6],
+  [270, 140, 14],
+  [360, 60, 7],
+  [380, 230, 9],
+  [470, 150, 8],
+  [560, 80, 6],
+  [570, 220, 10],
+  [660, 140, 7],
+] as const;
+const graphEdges = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [2, 3],
+  [3, 4],
+  [3, 5],
+  [3, 6],
+  [4, 7],
+  [5, 8],
+  [6, 7],
+  [6, 8],
+  [8, 9],
+  [7, 9],
+] as const;
+
+export function UltronExhibit() {
+  const p = project('ultron-capture');
   return (
-    <Shell slug="momentum" room={momentum.room} className="exhibit--momentum">
-      <div className="bench">
-        <figure className="bench__main wipe tilt" data-tilt>
-          <Picture
-            name={momentum.hero.media}
-            alt={momentum.hero.alt}
-            sizes="(min-width: 60rem) 62vw, 92vw"
-          />
-          <figcaption className="data">{momentum.hero.caption}</figcaption>
-        </figure>
-        <dl className="readouts">
-          {momentum.readouts.map((r) => (
-            <div key={r.label} className="readout reveal">
-              <dt>{r.label}</dt>
-              <dd>{r.value}</dd>
-            </div>
+    <Shell slug="ultron-capture" room={ultronCapture.room} className="exhibit--ultron">
+      <div className="graph lit-border" data-spot aria-hidden="true">
+        <img className="graph__icon" src={ultronCapture.icon} alt="" width={96} height={96} />
+        <svg viewBox="0 0 720 290" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="graph-stroke" gradientUnits="userSpaceOnUse" x1="0" x2="720">
+              <stop offset="0" stopColor="#7c6cff" />
+              <stop offset="0.55" stopColor="#ff5fa8" />
+              <stop offset="1" stopColor="#ffb057" />
+            </linearGradient>
+          </defs>
+          {graphEdges.map(([a, b], i) => (
+            <line
+              key={`${a}-${b}`}
+              className="graph__edge"
+              style={{ '--i': i } as CSSProperties}
+              pathLength={1}
+              x1={graphNodes[a][0]}
+              y1={graphNodes[a][1]}
+              x2={graphNodes[b][0]}
+              y2={graphNodes[b][1]}
+            />
           ))}
-        </dl>
-        {momentum.frames.map((f) => (
-          <figure key={f.media} className="bench__side wipe">
-            <Picture name={f.media} alt={f.alt} sizes="(min-width: 60rem) 30vw, 92vw" />
-            <figcaption className="data">{f.caption}</figcaption>
-          </figure>
-        ))}
+          {graphNodes.map(([x, y, r], i) => (
+            <circle
+              key={`${x}-${y}`}
+              className="graph__node"
+              style={{ '--i': i } as CSSProperties}
+              cx={x}
+              cy={y}
+              r={r}
+            />
+          ))}
+        </svg>
       </div>
-      <p className="capture-note data">{momentum.captureNote}</p>
       <div className="exhibit__body">
-        <Points items={momentum.points} />
+        <ol className="pipeline pipeline--4" aria-label="How a capture moves through Ultron">
+          {ultronCapture.pipeline.map((step) => (
+            <li key={step.name} className="pipeline__step reveal">
+              <span className="pipeline__name">{step.name}</span>
+              <span className="pipeline__role">{step.role}</span>
+            </li>
+          ))}
+        </ol>
+        <Points items={ultronCapture.points} />
         <div className="exhibit__meta">
           <Stack p={p} />
           <Links p={p} />
@@ -206,83 +277,83 @@ export function MomentumExhibit() {
   );
 }
 
-const timeNames = ['Day', 'Dusk', 'Night'] as const;
-
-export function AfterHoursExhibit() {
-  const p = project('after-hours');
-  const [t, setT] = useState(0);
-  const name = timeNames[Math.round(t)] ?? 'Day';
+/** Android apps and games, kept brief: an icon, a line and what it is built with. */
+export function MobileShelf() {
   return (
-    <Shell slug="after-hours" room={afterHours.room} className="exhibit--workshop exhibit--ah">
-      <figure
-        className="daynight"
-        style={{ '--dusk': Math.min(t, 1), '--night': Math.max(t - 1, 0) } as CSSProperties}
-        onPointerMove={(e) => {
-          if (e.pointerType !== 'mouse') return;
-          const r = e.currentTarget.getBoundingClientRect();
-          setT(Math.min(Math.max(((e.clientX - r.left) / r.width) * 2, 0), 2));
-        }}
-      >
-        {afterHours.times.map((f) => (
-          <Picture
-            key={f.media}
-            name={f.media}
-            alt={f.alt}
-            sizes="(min-width: 60rem) 60vw, 92vw"
-            className={`daynight__layer daynight__layer--${f.caption.toLowerCase()}`}
-          />
+    <article
+      id={`project-${mobileSlug}`}
+      className="exhibit shelf"
+      style={{ '--room': '#ff5fa8' } as CSSProperties}
+      aria-labelledby="mobile-title"
+    >
+      <div className="exhibit__light" aria-hidden="true" />
+      <header className="exhibit__head">
+        <p className="exhibit__index data">
+          {String(projects.length + 1).padStart(2, '0')} / {mobile.length} for Android
+        </p>
+        <h3 id="mobile-title" className="exhibit__name exhibit__name--small">
+          <span className="mask">
+            <span className="mask__inner">{mobileTitle}</span>
+          </span>
+        </h3>
+        <p className="status data">
+          <span className="status__dot" data-live="false" aria-hidden="true" />
+          {mobileStatus}
+        </p>
+      </header>
+      <ul className="shelf__grid" role="list">
+        {mobile.map((app) => (
+          <li key={app.slug} className="app-card lit-border reveal" data-spot>
+            <img
+              className="app-card__icon"
+              src={`/icons/${app.slug}.webp`}
+              alt=""
+              width={72}
+              height={72}
+              loading="lazy"
+            />
+            <div className="app-card__text">
+              <p className="app-card__kind data">{app.kind}</p>
+              <h4 className="app-card__name">{app.name}</h4>
+              <p className="app-card__summary">{app.summary}</p>
+              <p className="app-card__built data">{app.built}</p>
+              {app.source && (
+                <ExternalLink className="app-card__link" href={app.source}>
+                  Source<span className="visually-hidden">: {app.name}</span>
+                </ExternalLink>
+              )}
+            </div>
+          </li>
         ))}
-        <figcaption className="daynight__controls">
-          <label className="data" htmlFor="ah-time">
-            Time of day: <output htmlFor="ah-time">{name}</output>
-          </label>
-          <input
-            id="ah-time"
-            type="range"
-            min={0}
-            max={2}
-            step={0.01}
-            value={t}
-            aria-valuetext={name}
-            onChange={(e) => setT(Number(e.target.value))}
-          />
-        </figcaption>
-      </figure>
-      <div className="exhibit__body">
-        <Points items={afterHours.built} />
-        <p className="planned reveal">{afterHours.planned}</p>
-        <div className="exhibit__meta">
-          <Stack p={p} />
-        </div>
-      </div>
-    </Shell>
+      </ul>
+      <NextLink slug={mobileSlug} />
+    </article>
   );
 }
 
-export function RealityBreakExhibit() {
-  const p = project('reality-break');
-  const letters = [...'Gravity is optional'];
+/** Projects that exist in name only so far. */
+export function EarlyProjects() {
   return (
-    <Shell slug="reality-break" room="#b48cff" className="exhibit--workshop exhibit--rb">
-      <p className="unstable" aria-hidden="true">
-        {letters.map((ch, i) => (
-          <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: letters are static and ordered
-            key={i}
-            className="unstable__letter"
-            style={{ '--i': i, '--r': ((i * 37) % 11) / 10 - 0.5 } as CSSProperties}
+    <div className="early">
+      <h3 className="early__title">In early development</h3>
+      <p className="early__lead reveal">Started, with nothing public to show yet.</p>
+      <ul className="early__grid" role="list">
+        {early.map((e) => (
+          <li
+            key={e.slug}
+            id={`project-${e.slug}`}
+            className="early-card lit-border reveal"
+            data-spot
           >
-            {ch === ' ' ? ' ' : ch}
-          </span>
+            <span className="early-card__pulse" aria-hidden="true" />
+            <h4 className="early-card__name">{e.name}</h4>
+            <p className="status data">
+              <span className="status__dot" data-live="false" aria-hidden="true" />
+              {e.status}
+            </p>
+          </li>
         ))}
-      </p>
-      <div className="exhibit__body">
-        <Points items={[realityBreak.built]} />
-        <p className="planned reveal">{realityBreak.planned}</p>
-        <div className="exhibit__meta">
-          <Stack p={p} />
-        </div>
-      </div>
-    </Shell>
+      </ul>
+    </div>
   );
 }

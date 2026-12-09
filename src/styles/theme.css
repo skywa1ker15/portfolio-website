@@ -1,0 +1,542 @@
+/*
+ * Theme: the gradient, and the components added with it. Loaded last, so in
+ * each layer these rules sit on top of the shell, exhibits and FX they adjust.
+ */
+
+@layer components {
+  /* --- Gradient-filled words inside headings */
+  .grad {
+    font-style: normal;
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* --- Reading progress along the top edge of the header */
+  .scroll-progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--gradient);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* --- Header */
+  .site-header__lamp {
+    background: conic-gradient(from 200deg, var(--g1), var(--g2), var(--g3), var(--g1));
+    box-shadow: 0 0 14px 3px color-mix(in oklab, var(--g2) 50%, transparent);
+  }
+  .pill-nav__indicator {
+    background: var(--gradient);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--g2) 40%, transparent);
+  }
+  .site-header__cta:hover,
+  .site-header__cta[aria-current] {
+    background: var(--gradient);
+    border-color: transparent;
+  }
+
+  /* --- Buttons: the primary action carries the gradient */
+  .button--primary,
+  .button--signal {
+    background: var(--gradient);
+    background-size: 160% 100%;
+    border-color: transparent;
+    color: var(--graphite);
+    font-weight: 600;
+    box-shadow: 0 10px 40px -12px color-mix(in oklab, var(--g2) 70%, transparent);
+    transition:
+      background-position 0.6s var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      translate 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .button--primary:hover,
+  .button--signal:hover {
+    background: var(--gradient);
+    background-size: 160% 100%;
+    background-position: 100% 0;
+    border-color: transparent;
+    box-shadow: 0 14px 50px -10px color-mix(in oklab, var(--g2) 85%, transparent);
+  }
+
+  /* --- Hero: the name is the gradient; the cursor brightens it */
+  .hero__line {
+    background:
+      radial-gradient(circle 9rem at var(--mx, -999px) var(--my, -999px), #fff, transparent 70%),
+      linear-gradient(100deg, #b3a8ff, #ff8fc1 35%, #ffc98a 65%, #b3a8ff);
+    background-size:
+      100% 100%,
+      220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero__name {
+    filter: drop-shadow(0 0 30px color-mix(in oklab, var(--g2) 28%, transparent));
+  }
+  .hero__light {
+    background:
+      radial-gradient(
+        closest-side at 40% 45%,
+        color-mix(in oklab, var(--g1) 20%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        closest-side at 62% 55%,
+        color-mix(in oklab, var(--g2) 14%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(closest-side, color-mix(in oklab, var(--g3) 6%, transparent), transparent 90%);
+  }
+
+  /* --- Atmosphere */
+  .aurora span:nth-child(1) {
+    background: radial-gradient(closest-side, var(--g1), transparent);
+    opacity: 0.17;
+  }
+  .aurora span:nth-child(2) {
+    background: radial-gradient(closest-side, var(--g2), transparent);
+    opacity: 0.11;
+  }
+  .aurora span:nth-child(3) {
+    background: radial-gradient(closest-side, var(--g3), transparent);
+    opacity: 0.07;
+  }
+
+  /* --- Edges and dividers */
+  .lit-border::before {
+    background:
+      radial-gradient(
+        16rem circle at var(--mx, -999px) var(--my, -999px),
+        rgb(255 160 205 / 0.95),
+        transparent 60%
+      ),
+      conic-gradient(
+        from var(--angle),
+        transparent 0 62%,
+        var(--g1) 74%,
+        var(--g2) 84%,
+        var(--g3) 92%,
+        transparent 98%
+      );
+  }
+  .section::before {
+    background:
+      linear-gradient(90deg, transparent, var(--g1), var(--g2), var(--g3), transparent) no-repeat
+      -30% 0 / 26% 100%,
+      linear-gradient(90deg, var(--line), color-mix(in oklab, var(--line) 30%, transparent));
+  }
+  .section-head__index span:first-child {
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .section-head__rule {
+    background: var(--gradient);
+  }
+  .statement__line > span:not(.statement__outline) {
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .site-footer__wordmark {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0.28;
+    transition: opacity 0.8s var(--ease-out);
+  }
+  .site-footer__wordmark:hover {
+    color: transparent;
+    opacity: 0.9;
+  }
+
+  /* --- Cards share one radius and one glass surface */
+  .practice__side,
+  .contact__banner {
+    border-radius: var(--radius-card);
+  }
+  .contact__banner {
+    border-color: color-mix(in oklab, var(--g2) 25%, var(--rule));
+    background:
+      radial-gradient(
+        30rem circle at var(--mx, -999px) var(--my, -999px),
+        color-mix(in oklab, var(--g2) 10%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        70% 90% at 90% 60%,
+        color-mix(in oklab, var(--g1) 26%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        50% 70% at 70% 0%,
+        color-mix(in oklab, var(--g3) 10%, transparent),
+        transparent
+      ),
+      var(--raised);
+  }
+
+  /* --- Exhibits: pills fill with the room light, the next link hands on */
+  .exhibit__name--small {
+    font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem);
+    line-height: 0.95;
+  }
+  .next-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding: var(--space-5) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    text-decoration: none;
+    background-image: radial-gradient(
+      26rem circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in oklab, var(--g2) 10%, transparent),
+      transparent 65%
+    );
+    transition: border-color var(--duration-base) var(--ease-out);
+  }
+  .next-link:hover,
+  .next-link:focus-visible {
+    border-color: color-mix(in oklab, var(--g2) 55%, var(--rule));
+  }
+  .next-link__label {
+    color: var(--text-muted);
+  }
+  .next-link__name {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .next-link:hover .next-link__name {
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .next-link svg {
+    flex: none;
+    width: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+  .next-link:hover svg {
+    translate: 0 0.3rem;
+    stroke: var(--accent);
+  }
+
+  @media (min-width: 48rem) {
+    .pipeline.pipeline--4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 70rem) {
+    .pipeline.pipeline--4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* --- Ultron Capture: captures joining into a graph (decorative) */
+  .graph {
+    position: relative;
+    margin-top: var(--space-7);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(
+        26rem circle at var(--mx, -999px) var(--my, -999px),
+        color-mix(in oklab, var(--room) 10%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        60% 90% at 38% 50%,
+        color-mix(in oklab, var(--g1) 16%, transparent),
+        transparent
+      ),
+      linear-gradient(
+        160deg,
+        color-mix(in oklab, var(--raised) 80%, transparent),
+        color-mix(in oklab, var(--graphite) 50%, transparent)
+      );
+  }
+  .graph svg {
+    width: 100%;
+    height: auto;
+  }
+  .graph__edge {
+    stroke: url(#graph-stroke);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    opacity: 0.7;
+  }
+  .graph__node {
+    fill: var(--bone);
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 6px var(--room));
+  }
+  .graph__icon {
+    position: absolute;
+    left: 37.5%;
+    top: 48.3%;
+    width: clamp(2.75rem, 9%, 5rem);
+    height: auto;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 24%;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--room) 50%, transparent),
+      0 0 40px color-mix(in oklab, var(--room) 45%, transparent);
+  }
+
+  /* --- Mobile shelf: brief cards */
+  .shelf__grid {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+  @media (min-width: 40rem) {
+    .shelf__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 80rem) {
+    .shelf__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .app-card,
+  .early-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(
+        22rem circle at var(--mx, -999px) var(--my, -999px),
+        color-mix(in oklab, var(--g2) 11%, transparent),
+        transparent 65%
+      ),
+      linear-gradient(
+        160deg,
+        color-mix(in oklab, var(--raised) 80%, transparent),
+        color-mix(in oklab, var(--graphite) 50%, transparent)
+      );
+    transition:
+      translate var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+  .app-card:hover,
+  .early-card:hover {
+    translate: 0 -4px;
+    box-shadow: 0 24px 60px -30px color-mix(in oklab, var(--g2) 70%, transparent);
+  }
+  .app-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding: var(--space-5);
+  }
+  .app-card__icon {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 24%;
+    box-shadow: 0 12px 28px -10px rgb(0 0 0 / 0.8);
+    transition:
+      rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+      scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .app-card:hover .app-card__icon {
+    rotate: -6deg;
+    scale: 1.08;
+  }
+  .app-card__text {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+  .app-card__kind {
+    padding: 0.1rem 0.6rem;
+    border: 1px solid color-mix(in oklab, var(--g2) 45%, var(--rule));
+    border-radius: var(--radius-control);
+    color: var(--accent);
+    line-height: 1.5;
+  }
+  .app-card__name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .app-card__summary {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  .app-card__built {
+    color: color-mix(in oklab, var(--ash) 75%, transparent);
+  }
+  .app-card__link {
+    position: relative;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text);
+    text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in oklab, var(--g2) 70%, transparent);
+  }
+  .app-card__link:hover {
+    color: var(--accent);
+  }
+
+  /* --- Early development: a name and an honest status */
+  .early {
+    --room: var(--accent);
+    margin-top: var(--space-9);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--line);
+  }
+  .early__title {
+    font-size: var(--step-3);
+  }
+  .early__lead {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+  }
+  .early__grid {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+  @media (min-width: 48rem) {
+    .early__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .early-card {
+    position: relative;
+    display: grid;
+    align-content: end;
+    gap: var(--space-3);
+    min-height: 13rem;
+    padding: var(--space-6);
+    overflow: clip;
+    scroll-margin-top: calc(var(--header-height) + var(--space-6));
+  }
+  .early-card__name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* A band of light idling across the top: work in progress, nothing more. */
+  .early-card__pulse {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background:
+      linear-gradient(90deg, transparent, var(--g1), var(--g2), var(--g3), transparent) no-repeat 0
+      0 / 45% 100%;
+    opacity: 0.9;
+  }
+
+  /* --- Rounder media, to match the cards */
+  .project-index__status[data-live="true"] {
+    color: var(--accent);
+  }
+  .pill:hover {
+    box-shadow: 0 0 30px -6px var(--room);
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__line {
+      animation:
+        rise 1.25s var(--ease-out) 0.15s both,
+        hue-slide 14s ease-in-out infinite alternate;
+    }
+    .early-card__pulse {
+      animation: pulse-slide 3.2s ease-in-out infinite alternate;
+    }
+    .graph__node {
+      animation: node-breathe 3.6s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -0.45s);
+    }
+    @supports (animation-timeline: view()) {
+      .graph__edge {
+        animation: edge-draw linear both;
+        animation-timeline: view();
+        animation-range: entry calc(10% + var(--i) * 4%) entry calc(70% + var(--i) * 4%);
+      }
+    }
+  }
+
+  @keyframes progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes hue-slide {
+    from {
+      background-position:
+        0 0,
+        0% 0;
+    }
+    to {
+      background-position:
+        0 0,
+        100% 0;
+    }
+  }
+  @keyframes pulse-slide {
+    to {
+      background-position: 100% 0;
+    }
+  }
+  @keyframes node-breathe {
+    50% {
+      transform: scale(1.35);
+    }
+  }
+  @keyframes edge-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

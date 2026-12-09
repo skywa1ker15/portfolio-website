@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0F0F11"/>
-  <circle cx="32" cy="28" r="11" fill="#FF7F24"/>
-  <rect x="12" y="44" width="40" height="4" rx="2" fill="#ECE7DF"/>
+  <rect width="64" height="64" rx="14" fill="#0B0A14"/>
+  <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset=".55" stop-color="#FF5FA8"/><stop offset="1" stop-color="#FFB057"/></linearGradient></defs>
+  <circle cx="32" cy="28" r="11" fill="url(#g)"/>
+  <rect x="12" y="44" width="40" height="4" rx="2" fill="#EFECF7"/>
 </svg>

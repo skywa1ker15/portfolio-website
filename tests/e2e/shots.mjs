@@ -58,8 +58,9 @@ try {
     await at('04-film-start', film - 60);
     await at('05-film-mid', film + vp.height * 1.2);
     await at('06-genesis', (await top('#project-genesis')) + vp.height * 0.5);
-    await at('07-momentum', (await top('#project-momentum')) + vp.height * 0.45);
-    await at('08-workshop', (await top('#project-after-hours')) + vp.height * 0.3);
+    await at('07-ultron', (await top('#project-ultron-capture')) + vp.height * 0.3);
+    await at('08-mobile', (await top('#project-mobile')) + vp.height * 0.1);
+    await at('08b-early', (await top('.early')) - vp.height * 0.2);
     await at('09-skills', (await top('#skills')) - 40);
     await at('10-contact', (await top('#contact')) - 40);
     await page.close();

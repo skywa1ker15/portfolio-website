@@ -5,8 +5,8 @@ import { useActiveSection } from '../lib/useActiveSection';
 import { ExternalLink } from './ExternalLink';
 
 const navItems = [
-  { id: 'practice', label: 'About' },
   { id: 'work', label: 'Work' },
+  { id: 'practice', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
 ] as const;
@@ -64,6 +64,7 @@ export function SiteHeader() {
 
   return (
     <header className="site-header" data-scrolled={scrolled}>
+      <div className="scroll-progress" aria-hidden="true" />
       <div className="site-header__inner">
         <Link to="/" className="site-header__mark" aria-label={`${site.name}, home`}>
           <span className="site-header__lamp" aria-hidden="true" />

@@ -1,5 +1,5 @@
 /**
- * Sodium light trails sweeping around the organism: glowing SVG curves whose
+ * Light trails sweeping around the organism: glowing SVG curves whose
  * dashes travel along their paths. Pure vector and CSS, so they cost almost
  * nothing; still lines with reduced motion.
  */
@@ -13,9 +13,9 @@ export function LightTrails() {
     >
       <defs>
         <linearGradient id="trail-a" x1="0" x2="1">
-          <stop offset="0" stopColor="#ff7f24" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#ffb070" />
-          <stop offset="1" stopColor="#ff7f24" stopOpacity="0" />
+          <stop offset="0" stopColor="#7c6cff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#ff8fc1" />
+          <stop offset="1" stopColor="#ffb057" stopOpacity="0" />
         </linearGradient>
         <filter id="trail-glow" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="6" result="b" />

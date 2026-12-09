@@ -22,7 +22,7 @@ export const site = {
   positioning:
     'I work in AI and automation, and I build simulations, games and tools that actually run.',
   description:
-    'Rushil Byroo is an AI and automation specialist in KwaZulu-Natal, South Africa, working across Python, machine learning and data, who also builds physics simulations, artificial-life systems and browser games.',
+    'Rushil Byroo is an AI and automation specialist in KwaZulu-Natal, South Africa, working across Python, machine learning and data, who also builds artificial-life simulations, browser games and Android apps.',
   email: null as string | null,
   cv: null as string | null,
   links: [

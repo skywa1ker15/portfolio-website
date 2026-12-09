@@ -123,7 +123,7 @@ try {
   // Prerendered HTML carries the real content and metadata without JavaScript.
   const html = await (await fetch(BASE)).text();
   check(
-    html.includes('Selected work') && html.includes('Have something worth building?'),
+    html.includes('Ultron Capture') && html.includes('Mobile apps and games'),
     'html: content is prerendered',
   );
   check(/<meta name="description" content="Rushil Byroo is/.test(html), 'html: description set');

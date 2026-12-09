@@ -1,19 +1,4 @@
 {
-  "ah-day": {
-    "width": 1920,
-    "height": 1055,
-    "widths": [480, 960, 1600]
-  },
-  "ah-dusk": {
-    "width": 1920,
-    "height": 1055,
-    "widths": [480, 960, 1600]
-  },
-  "ah-night": {
-    "width": 1920,
-    "height": 1055,
-    "widths": [480, 960, 1600]
-  },
   "gen-environment": {
     "width": 1600,
     "height": 900,
@@ -25,26 +10,6 @@
     "widths": [480, 960, 1600]
   },
   "gen-world": {
-    "width": 1600,
-    "height": 900,
-    "widths": [480, 960, 1600]
-  },
-  "mom-destruction-arena": {
-    "width": 1600,
-    "height": 900,
-    "widths": [480, 960, 1600]
-  },
-  "mom-gravity-lab": {
-    "width": 1600,
-    "height": 900,
-    "widths": [480, 960, 1600]
-  },
-  "mom-menu": {
-    "width": 1600,
-    "height": 900,
-    "widths": [480, 960, 1600]
-  },
-  "mom-test-chamber": {
     "width": 1600,
     "height": 900,
     "widths": [480, 960, 1600]

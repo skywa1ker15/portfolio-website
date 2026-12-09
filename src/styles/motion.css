@@ -58,24 +58,11 @@
     }
 
     /* --- micro-interactions */
-    .unstable__letter {
-      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transition-delay: calc(var(--i) * 18ms);
-    }
-    .exhibit--rb:hover .unstable__letter,
-    .exhibit--rb:focus-within .unstable__letter {
-      transform: translateY(calc(var(--r) * 1.6em - 0.25em)) rotate(calc(var(--r) * 70deg));
-    }
-    .daynight__layer {
-      transition: opacity 0.25s linear;
-    }
     .film__frame img,
-    .layers__panel img,
-    .bench figure img {
+    .layers__panel img {
       transition: transform 0.6s var(--ease-out);
     }
-    .film__frame:hover img,
-    .bench figure:hover img {
+    .film__frame:hover img {
       transform: scale(1.015);
     }
 

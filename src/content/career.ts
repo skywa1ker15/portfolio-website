@@ -85,13 +85,13 @@ export const skillGroups: SkillGroup[] = [
       'Physics engines',
       'Automated testing',
     ],
-    evidence: ['velocity-shift', 'genesis', 'momentum'],
+    evidence: ['velocity-shift', 'genesis'],
   },
   {
     name: 'Games and 3D',
     side: 'creative',
     skills: ['Godot and GDScript', 'Roblox and Luau', 'Blender', 'Canva'],
-    evidence: ['after-hours', 'reality-break'],
+    evidence: ['mobile'],
   },
 ];
 

@@ -1,14 +1,47 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { certifications, experience, skillGroups } from '../src/content/career';
-import { projects } from '../src/content/projects';
+import { early, mobile, projects, workIndex } from '../src/content/projects';
 import { site } from '../src/content/site';
 import { homeSections, metaFor, routes } from '../src/routes';
 
-const slugs = new Set(projects.map((p) => p.slug));
+const slugs = new Set(workIndex.map((p) => p.slug));
 
 describe('content integrity', () => {
-  it('uses unique project slugs', () => {
-    expect(slugs.size).toBe(projects.length);
+  it('uses unique slugs across the work index', () => {
+    expect(slugs.size).toBe(workIndex.length);
+    expect(new Set(mobile.map((m) => m.slug)).size).toBe(mobile.length);
+  });
+
+  it('shows exactly the agreed projects', () => {
+    expect(workIndex.map((w) => w.slug)).toEqual([
+      'velocity-shift',
+      'genesis',
+      'ultron-capture',
+      'mobile',
+      'dead-frequency',
+      'low-ram-os',
+    ]);
+    expect(mobile.map((m) => m.slug)).toEqual([
+      '2048',
+      'placement',
+      'dinoqueens',
+      'squish',
+      'sushi-stack',
+      'daylight',
+    ]);
+  });
+
+  it('gives every mobile app a summary, a build line and an icon', () => {
+    for (const m of mobile) {
+      expect(m.summary.length, m.slug).toBeGreaterThan(40);
+      expect(m.built.length, m.slug).toBeGreaterThan(3);
+      expect(existsSync(`public/icons/${m.slug}.webp`), m.slug).toBe(true);
+    }
+  });
+
+  it('claims nothing about early projects beyond their status', () => {
+    for (const e of early) expect(Object.keys(e).sort()).toEqual(['name', 'slug', 'status']);
   });
 
   it('gives every project a summary, status and stack', () => {
@@ -23,6 +56,7 @@ describe('content integrity', () => {
     const hrefs = [
       ...site.links.map((l) => l.href),
       ...projects.flatMap((p) => p.links.map((l) => l.href)),
+      ...mobile.flatMap((m) => (m.source ? [m.source] : [])),
     ];
     for (const href of hrefs) expect(href).toMatch(/^https:\/\/[^\s]+$/);
   });
@@ -49,7 +83,15 @@ describe('content integrity', () => {
   });
 
   it('has no placeholder text anywhere in the content', () => {
-    const text = JSON.stringify({ site, projects, experience, skillGroups, certifications });
+    const text = JSON.stringify({
+      site,
+      projects,
+      mobile,
+      early,
+      experience,
+      skillGroups,
+      certifications,
+    });
     expect(text).not.toMatch(/lorem|placeholder|TODO|TBD|example\.com/i);
   });
 });
@@ -78,14 +120,7 @@ describe('routes', () => {
 describe('exhibits', async () => {
   const media = (await import('../src/content/media.json')).default as Record<string, unknown>;
   const ex = await import('../src/content/exhibits');
-  const frames = [
-    ...ex.velocityShift.frames,
-    ex.genesis.hero,
-    ...ex.genesis.layers,
-    ex.momentum.hero,
-    ...ex.momentum.frames,
-    ...ex.afterHours.times,
-  ];
+  const frames = [...ex.velocityShift.frames, ex.genesis.hero, ...ex.genesis.layers];
 
   it('only uses images that exist in the media manifest', () => {
     for (const f of frames) expect(media[f.media], f.media).toBeDefined();
@@ -96,9 +131,5 @@ describe('exhibits', async () => {
       expect(f.alt.length, f.media).toBeGreaterThan(20);
       expect(f.caption.length, f.media).toBeGreaterThan(2);
     }
-  });
-
-  it('labels the Momentum frames as software-rendered captures', () => {
-    expect(ex.momentum.captureNote).toMatch(/software rendering/);
   });
 });

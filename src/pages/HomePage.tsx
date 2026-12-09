@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { DotGlyph, type GlyphName } from '../components/DotGlyph';
 import {
-  AfterHoursExhibit,
+  EarlyProjects,
   GenesisExhibit,
-  MomentumExhibit,
-  RealityBreakExhibit,
+  MobileShelf,
+  UltronExhibit,
   VelocityExhibit,
 } from '../components/Exhibits';
 import { ExternalLink } from '../components/ExternalLink';
@@ -15,7 +15,7 @@ import { ScrollBadge } from '../components/ScrollBadge';
 import { SectionRail } from '../components/SectionRail';
 import { Telemetry } from '../components/Telemetry';
 import { certifications, education, experience, skillGroups } from '../content/career';
-import { projects } from '../content/projects';
+import { workIndex } from '../content/projects';
 import { site } from '../content/site';
 
 /** Section heading: its place in the page, then a title that rises out of a mask. */
@@ -131,8 +131,8 @@ const loop: { glyph: GlyphName; name: string; text: string }[] = [
 function About() {
   return (
     <section id="practice" className="section about" aria-labelledby="practice-title">
-      <SectionHead index="01" label="About" id="practice-title">
-        Hello. I’m Rushil.
+      <SectionHead index="02" label="About" id="practice-title">
+        Hello. I’m <em className="grad">Rushil.</em>
       </SectionHead>
       <div className="about__intro">
         <p className="about__lead reveal">
@@ -159,11 +159,11 @@ function About() {
         </article>
         <article className="practice__side lit-border reveal" data-spot>
           <p className="practice__kicker data">On my own time</p>
-          <h3>Simulations and games</h3>
+          <h3>Simulations, games and apps</h3>
           <p>
-            I build complex systems end to end: an artificial world that evolves in the cloud, a
-            laboratory running on a real physics engine and a movement game you can play today. They
-            are where I practise architecture, testing and performance.
+            I build complex systems end to end: an artificial world that evolves on its own, a
+            movement game you can play today, a knowledge app for Android and a shelf of mobile
+            games. They are where I practise architecture, testing and performance.
           </p>
         </article>
       </div>
@@ -188,8 +188,6 @@ function About() {
 const previews: Record<string, string> = {
   'velocity-shift': '/media/vs-verticality-960.webp',
   genesis: '/media/gen-world-960.webp',
-  momentum: '/media/mom-test-chamber-960.webp',
-  'after-hours': '/media/ah-night-960.webp',
 };
 
 /** Every project at a glance; hovering a row reveals its frame inside the row. */
@@ -197,7 +195,7 @@ function ProjectIndex() {
   return (
     <div className="project-index">
       <ol className="project-index__list">
-        {projects.map((p, i) => (
+        {workIndex.map((p, i) => (
           <li key={p.slug}>
             <a href={`#project-${p.slug}`} className="project-index__row" data-spot>
               {previews[p.slug] && (
@@ -208,8 +206,8 @@ function ProjectIndex() {
               <span className="project-index__num data">{String(i + 1).padStart(2, '0')}</span>
               <span className="project-index__name">{p.name}</span>
               <span className="project-index__tag">{p.tagline}</span>
-              <span className="project-index__status data" data-live={p.live}>
-                {p.live ? 'Live' : p.tier === 'case-study' ? 'Complete' : 'In progress'}
+              <span className="project-index__status data" data-live={p.state === 'Live'}>
+                {p.state}
               </span>
               <Knob />
             </a>
@@ -223,8 +221,8 @@ function ProjectIndex() {
 function Work() {
   return (
     <section id="work" className="section work" aria-labelledby="work-title">
-      <SectionHead index="02" label="Work" id="work-title">
-        Selected work
+      <SectionHead index="01" label="Work" id="work-title">
+        Selected <em className="grad">work</em>
       </SectionHead>
       <p className="section__lead reveal">
         Systems I designed, built and tested myself. Each one says exactly how finished it is.
@@ -232,15 +230,9 @@ function Work() {
       <ProjectIndex />
       <VelocityExhibit />
       <GenesisExhibit />
-      <MomentumExhibit />
-      <div className="workshop">
-        <h3 className="workshop__title">In the workshop</h3>
-        <p className="workshop__lead reveal">
-          Earlier in their build. What is shown is what exists today.
-        </p>
-        <AfterHoursExhibit />
-        <RealityBreakExhibit />
-      </div>
+      <UltronExhibit />
+      <MobileShelf />
+      <EarlyProjects />
     </section>
   );
 }
@@ -288,7 +280,7 @@ function Skills() {
     { key: 'professional', title: 'Professional technology' },
     { key: 'creative', title: 'Creative technology' },
   ] as const;
-  const nameOf = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug;
+  const nameOf = (slug: string) => workIndex.find((p) => p.slug === slug)?.name ?? slug;
   return (
     <section id="skills" className="section" aria-labelledby="skills-title">
       <SectionHead index="04" label="Skills" id="skills-title">
@@ -373,7 +365,9 @@ function Contact() {
         </p>
         <h2 id="contact-title" className="contact__title">
           <span className="mask">
-            <span className="mask__inner">Have something worth building?</span>
+            <span className="mask__inner">
+              Have something worth <em className="grad">building?</em>
+            </span>
           </span>
         </h2>
         <p className="contact__lead">
@@ -425,9 +419,9 @@ export function HomePage() {
       <div className="page-grid">
         <SectionRail />
         <div className="page-grid__content">
-          <About />
           <Work />
           <Statement />
+          <About />
           <Experience />
           <Skills />
           <Education />

@@ -1,33 +1,43 @@
 /*
  * Design tokens.
  *
- * Idea: a lab at night lit by a sodium lamp. Orange is light, not paint:
- * it falls off across surfaces from fixed lamp positions and marks what is
- * live or active. It is never used as a flat fill for decoration.
+ * Idea: a lab at night under an aurora. One gradient runs violet to pink to
+ * amber. It is light, not paint: it edges surfaces, fills the one primary
+ * action in view and marks what is live. Body text stays calm and neutral.
  */
 
 @layer tokens {
   :root {
     /* Colour */
-    --graphite: #0f0f11;
-    --raised: #18181b;
-    --rule: #2b2b30;
-    --bone: #ece7df;
-    --ash: #9a958d;
-    --sodium: #ff7f24;
-    --ember: #c2410c;
+    --graphite: #0b0a14;
+    --raised: #151425;
+    --rule: #2a2840;
+    --bone: #efecf7;
+    --ash: #a09cb5;
+
+    /* The gradient, and its stops */
+    --g1: #7c6cff;
+    --g2: #ff5fa8;
+    --g3: #ffb057;
+    --gradient: linear-gradient(100deg, var(--g1), var(--g2) 55%, var(--g3));
+    /* Lighter stops, for gradient-filled text on the dark surface */
+    --gradient-text: linear-gradient(100deg, #b3a8ff, #ff8fc1 55%, #ffc98a);
+
+    /* Single-colour accent, for small text and glows */
+    --accent: #ff7ab6;
+    --accent-deep: #5b3df5;
 
     --text: var(--bone);
     --text-muted: var(--ash);
     --surface: var(--graphite);
     --surface-raised: var(--raised);
     --line: var(--rule);
-    --signal: var(--sodium);
-    --focus: var(--sodium);
+    --signal: var(--accent);
+    --focus: var(--accent);
 
-    /* Lamp light: radial falloff used by lit surfaces */
-    --lamp-strong: color-mix(in oklab, var(--sodium) 22%, transparent);
-    --lamp-soft: color-mix(in oklab, var(--ember) 10%, transparent);
+    /* Soft light: radial falloff used by lit surfaces */
+    --lamp-strong: color-mix(in oklab, var(--accent) 22%, transparent);
+    --lamp-soft: color-mix(in oklab, var(--accent-deep) 10%, transparent);
 
     /* Type families */
     --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
@@ -70,7 +80,8 @@
 
     /* Shape: radius encodes hierarchy, not habit */
     --radius-control: 999px;
-    --radius-media: 6px;
+    --radius-media: 10px;
+    --radius-card: 20px;
 
     /* Motion */
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

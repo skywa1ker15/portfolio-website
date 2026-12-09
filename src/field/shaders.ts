@@ -60,7 +60,7 @@ uniform float uBodyScale; // organism size relative to the frame
 uniform vec3 uPointer;    // probe position, world space on the z = 0 plane
 uniform float uProbe;     // 0..1, how strongly the organism senses the probe
 uniform vec4 uPulse;      // xyz origin, w seconds since the pulse
-uniform vec3 uLamp;       // sodium lamp position
+uniform vec3 uLamp;       // lamp position
 uniform float uScale;     // projection scale for point size, in drawing-buffer pixels
 uniform float uFocus;     // focal distance from the camera
 
@@ -137,19 +137,22 @@ void main() {
   float depth = -mv.z;
   // Lit by where the particle came from, so it stays warm while in flight.
   float lamp = clamp(1.75 - distance(organism, uLamp) * 0.36, 0.0, 1.0);
-  vec3 cold = vec3(0.44, 0.48, 0.57);
-  vec3 sodium = vec3(1.0, 0.47, 0.13);
-  vec3 hot = vec3(1.0, 0.84, 0.62);
-  vec3 col = mix(cold, sodium, smoothstep(0.05, 0.85, lamp));
-  col = mix(col, hot, pow(lamp, 5.0) * 0.7);
+  // The site gradient, by distance from the lamp: violet, then pink, then amber.
+  vec3 cold = vec3(0.4, 0.42, 0.66);
+  vec3 violet = vec3(0.49, 0.42, 1.0);
+  vec3 pink = vec3(1.0, 0.37, 0.66);
+  vec3 hot = vec3(1.0, 0.8, 0.52);
+  vec3 col = mix(cold, violet, smoothstep(0.05, 0.45, lamp));
+  col = mix(col, pink, smoothstep(0.4, 0.85, lamp));
+  col = mix(col, hot, pow(lamp, 5.0) * 0.75);
 
   // On the data surface, peaks carry the signal colour; the rest reads as bone.
   // Contour lines every 0.1 units of height, like an elevation plot.
   float band = abs(fract((aLattice.w + 4.0) * 10.0) - 0.5) * 2.0;
   float contour = smoothstep(0.78, 1.0, band);
   float peak = smoothstep(0.2, 0.38, aLattice.w);
-  vec3 dataCol = mix(vec3(0.42, 0.42, 0.44), vec3(0.93, 0.9, 0.86), contour);
-  dataCol = mix(dataCol, sodium, peak);
+  vec3 dataCol = mix(vec3(0.42, 0.42, 0.5), vec3(0.93, 0.91, 0.97), contour);
+  dataCol = mix(dataCol, pink, peak);
   col = mix(col, dataCol, m);
 
   // Depth of field: out-of-focus particles grow soft and dim, like bokeh.

@@ -26,8 +26,10 @@ npm run preview    # serve dist/ on http://localhost:4173
 |---|---|
 | `src/content/` | Every fact the site states: identity, links, projects, experience, skills, education. Edit here to update the site. |
 | `src/routes.ts` | Pages, their titles and descriptions, and the home page sections |
-| `src/styles/tokens.css` | Colour, type, spacing and motion tokens |
+| `src/styles/tokens.css` | Colour, gradient, type, spacing and motion tokens |
+| `src/styles/theme.css` | Where the gradient is applied, plus the mobile shelf and early-project cards |
 | `src/styles/shell.css` | Layout and components |
+| `media-src/icons/` | App icons; `npm run icons` writes them to `public/icons/` |
 | `scripts/prerender.mjs` | Writes static HTML per route, `404.html` and `sitemap.xml` |
 | `tests/` | Content integrity tests and the browser smoke test |
 
