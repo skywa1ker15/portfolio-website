@@ -17,6 +17,12 @@ export const routes: RouteMeta[] = [
     title: `${site.name} | AI, automation and creative technology`,
     description: site.description,
   },
+  {
+    path: '/services',
+    title: `AI automation for small businesses | ${site.name}`,
+    description:
+      'Automation for small businesses in KwaZulu-Natal: inbox and enquiry sorting, invoice capture with VAT checks, and weekly reports. Try two working demos in your browser.',
+  },
 ];
 
 export const notFoundMeta: RouteMeta = {

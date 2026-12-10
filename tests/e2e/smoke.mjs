@@ -120,6 +120,26 @@ try {
   );
   await nf.close();
 
+  // Services page: prerendered, and both demos respond.
+  const sv = await browser.newPage({ viewport: viewports[2] });
+  const svErrors = [];
+  sv.on('pageerror', (e) => svErrors.push(e.message));
+  await sv.goto(`${BASE}/services`, { waitUntil: 'networkidle' });
+  check((await sv.title()).startsWith('AI automation'), 'services: has its own title');
+  check((await sv.locator('h1').count()) === 1, 'services: exactly one h1');
+  await sv.getByRole('button', { name: /Grace/ }).click();
+  check(
+    (await sv.locator('#triage .demo__facts').textContent())?.includes('Complaint'),
+    'services: inbox demo sorts a complaint',
+  );
+  await sv.getByRole('button', { name: /with an error/ }).click();
+  check(
+    (await sv.locator('#capture .demo__verdict').textContent())?.startsWith('Hold'),
+    'services: invoice demo catches the mistake',
+  );
+  check(svErrors.length === 0, `services: no page errors ${svErrors.join(' | ')}`);
+  await sv.close();
+
   // Prerendered HTML carries the real content and metadata without JavaScript.
   const html = await (await fetch(BASE)).text();
   check(

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { DotGlyph, type GlyphName } from '../components/DotGlyph';
 import {
   EarlyProjects,
@@ -12,42 +12,12 @@ import { HeroField } from '../components/HeroField';
 import { Knob } from '../components/Knob';
 import { LightTrails } from '../components/LightTrails';
 import { ScrollBadge } from '../components/ScrollBadge';
+import { SectionHead } from '../components/SectionHead';
 import { SectionRail } from '../components/SectionRail';
 import { Telemetry } from '../components/Telemetry';
 import { certifications, education, experience, skillGroups } from '../content/career';
 import { workIndex } from '../content/projects';
 import { site } from '../content/site';
-
-/** Section heading: its place in the page, then a title that rises out of a mask. */
-function SectionHead({
-  index,
-  label,
-  id,
-  children,
-}: {
-  index: string;
-  label: string;
-  id: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="section-head">
-      <span className="ghost" aria-hidden="true">
-        {label}
-      </span>
-      <p className="section-head__index data" aria-hidden="true">
-        <span>{index}</span>
-        <span className="section-head__rule" />
-        <span>{label}</span>
-      </p>
-      <h2 id={id} className="display">
-        <span className="mask">
-          <span className="mask__inner">{children}</span>
-        </span>
-      </h2>
-    </div>
-  );
-}
 
 function Hero() {
   const [first, last] = site.name.split(' ');
@@ -373,6 +343,10 @@ function Contact() {
         <p className="contact__lead">
           I am interested in roles and collaborations in AI, automation, data and software. LinkedIn
           is the quickest way to reach me.
+        </p>
+        <p className="contact__lead">
+          Run a small business? <Link to="/services">See the automation I build for small
+          businesses</Link>, with two demos you can try.
         </p>
         {site.email && (
           <p className="contact__email">

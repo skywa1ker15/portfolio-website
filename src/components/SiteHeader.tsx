@@ -35,11 +35,12 @@ export function SiteHeader() {
     return () => window.removeEventListener('scroll', update);
   }, []);
 
-  // The sliding indicator follows the section in view.
+  // The sliding indicator follows the section in view, or the page you are on.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the page changes too
   useBrowserLayoutEffect(() => {
     const link = pillRef.current?.querySelector<HTMLElement>('[aria-current]');
     setIndicator(link ? { left: link.offsetLeft, width: link.offsetWidth } : null);
-  }, [active]);
+  }, [active, pathname]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: close whenever the route changes
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -87,6 +88,11 @@ export function SiteHeader() {
                 </a>
               </li>
             ))}
+            <li>
+              <Link to="/services" aria-current={pathname === '/services' ? 'page' : undefined}>
+                Services
+              </Link>
+            </li>
           </ul>
         </nav>
 
@@ -135,6 +141,14 @@ export function SiteHeader() {
                 </a>
               </li>
             ))}
+            <li style={{ '--i': menuItems.length } as CSSProperties}>
+              <Link to="/services" onClick={() => setMenuOpen(false)}>
+                <span className="menu-overlay__index" aria-hidden="true">
+                  {String(menuItems.length + 1).padStart(2, '0')}
+                </span>
+                Services
+              </Link>
+            </li>
           </ol>
         </nav>
         <ul className="menu-overlay__profiles" role="list">

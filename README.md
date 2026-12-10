@@ -25,6 +25,8 @@ npm run preview    # serve dist/ on http://localhost:4173
 | Path | What |
 |---|---|
 | `src/content/` | Every fact the site states: identity, links, projects, experience, skills, education. Edit here to update the site. |
+| `src/content/services.ts` | The services page: packages, process and principles. Set a package's `price` to show it; until then the page says each job gets a fixed quote. |
+| `src/demos/` | The logic behind the two services demos (inbox triage, invoice capture), with their made-up sample data |
 | `src/routes.ts` | Pages, their titles and descriptions, and the home page sections |
 | `src/styles/tokens.css` | Colour, gradient, type, spacing and motion tokens |
 | `src/styles/theme.css` | Where the gradient is applied, plus the mobile shelf and early-project cards |

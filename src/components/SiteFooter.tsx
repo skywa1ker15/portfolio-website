@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { site } from '../content/site';
 import { homeSections } from '../routes';
 import { ExternalLink } from './ExternalLink';
@@ -15,6 +16,9 @@ export function SiteFooter() {
                   <a href={`/#${s.id}`}>{s.label}</a>
                 </li>
               ))}
+              <li>
+                <Link to="/services">Services</Link>
+              </li>
             </ul>
           </nav>
           <div>
