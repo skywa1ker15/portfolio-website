@@ -90,6 +90,58 @@ try {
     }
   }
 
+  // Motion graphics: the name is built from dots, the scene plays, pauses and rests.
+  for (const motion of ['no-preference', 'reduce']) {
+    const mg = await browser.newPage({ viewport: viewports[0], reducedMotion: motion });
+    await mg.goto(BASE, { waitUntil: 'networkidle' });
+    const moving = motion === 'no-preference';
+    const name = mg.locator('.hero__name');
+    check((await name.textContent())?.trim() === 'Rushil Byroo', `${motion}: name is real text`);
+    check(
+      ((await name.getAttribute('data-dots')) === 'live') === moving,
+      `${motion}: name is ${moving ? 'drawn in dots' : 'plain type'}`,
+    );
+    await mg.locator('.scene__canvas').scrollIntoViewIfNeeded();
+    const look = () => mg.locator('.scene__canvas').evaluate((c) => c.toDataURL());
+    const changes = async () => {
+      const before = await look();
+      await mg.waitForTimeout(900);
+      return before !== (await look());
+    };
+    await mg.waitForTimeout(400);
+    check(
+      (await changes()) === moving,
+      `${motion}: scene ${moving ? 'plays' : 'rests on one frame'}`,
+    );
+    if (moving) {
+      await mg.getByRole('button', { name: 'Pause the animation' }).click();
+      await mg.waitForTimeout(100);
+      check(!(await changes()), `${motion}: scene pauses`);
+      await mg.getByRole('button', { name: 'Play the animation' }).click();
+      check(await changes(), `${motion}: scene resumes`);
+      // Read the pixels: the last instant of the loop must match the first.
+      const jump = await mg.locator('.scene__canvas').evaluate((c) => {
+        const g = c.getContext('2d');
+        const at = (detail) => {
+          c.dispatchEvent(new CustomEvent('scene:seek', { detail }));
+          return g.getImageData(0, 0, c.width, c.height).data;
+        };
+        at(0); // settles the canvas into one drawing mode
+        const [first, middle, last] = [at(0), at(8), at(14.9999)];
+        // As seen: a nearly transparent pixel counts for nearly nothing, whatever its colour.
+        const lit = (d, i) => (i % 4 === 3 ? d[i] : (d[i] * d[i - (i % 4) + 3]) / 255);
+        const worst = (x, y) => {
+          let m = 0;
+          for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(lit(x, i) - lit(y, i)));
+          return Math.round(m);
+        };
+        return { moved: worst(first, middle), seam: worst(first, last) };
+      });
+      check(jump.moved > 100 && jump.seam <= 3, `scene: loops without a jump (${jump.seam})`);
+    }
+    await mg.close();
+  }
+
   // Mobile menu opens, closes on Escape.
   const mobile = await browser.newPage({ viewport: viewports[2] });
   await mobile.goto(BASE);
@@ -124,7 +176,8 @@ try {
   const sv = await browser.newPage({ viewport: viewports[2] });
   const svErrors = [];
   sv.on('pageerror', (e) => svErrors.push(e.message));
-  await sv.goto(`${BASE}/services`, { waitUntil: 'networkidle' });
+  // With the slash, as Cloudflare Pages serves it; the preview server sends the home page without it.
+  await sv.goto(`${BASE}/services/`, { waitUntil: 'networkidle' });
   check((await sv.title()).startsWith('AI automation'), 'services: has its own title');
   check((await sv.locator('h1').count()) === 1, 'services: exactly one h1');
   await sv.getByRole('button', { name: /Grace/ }).click();
@@ -148,6 +201,9 @@ try {
   );
   check(/<meta name="description" content="Rushil Byroo is/.test(html), 'html: description set');
   check(html.includes('og:title'), 'html: Open Graph tags present');
+  const card = html.match(/og:image" content="https:\/\/[^/]+(\/[^"]+)"/)?.[1];
+  const image = card && (await fetch(BASE + card));
+  check(image?.headers.get('content-type') === 'image/jpeg', 'html: share image exists');
 
   await browser.close();
 } finally {

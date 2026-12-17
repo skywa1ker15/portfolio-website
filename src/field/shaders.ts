@@ -183,6 +183,9 @@ void main() {
   if (r > 1.0) discard;
   // Sharp points have a bright core; soft ones are flat discs, like a lens.
   float a = pow(1.0 - r, mix(2.4, 1.6, vSoft)) * (1.0 - vSoft * 0.55);
-  gl_FragColor = vec4(vColor * a * vAlpha * uFade, 1.0);
+  // Premultiplied, with alpha no higher than the light itself: the canvas sits
+  // over the page, so an opaque dim particle would punch a black hole in it.
+  vec3 light = vColor * a * vAlpha * uFade;
+  gl_FragColor = vec4(light, min(max(light.r, max(light.g, light.b)), 1.0));
 }
 `;

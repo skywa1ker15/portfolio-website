@@ -35,6 +35,10 @@ function page(url, meta) {
     `<meta property="og:title" content="${esc(meta.title)}" />`,
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
+    `<meta property="og:image" content="${siteUrl}/og.jpg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="Rushil Byroo, set in glowing dots" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
   ].join('\n    ');
   return template

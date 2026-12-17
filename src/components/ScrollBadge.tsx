@@ -7,7 +7,7 @@ export function ScrollBadge() {
         <defs>
           <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
-        <text>
+        <text textLength="236">
           <textPath href="#badge-circle">
             Scroll to explore · build · measure · test · ship ·
           </textPath>

@@ -11,6 +11,7 @@ import './styles/motion.css';
 import './styles/fx.css';
 import './styles/theme.css';
 import './styles/services.css';
+import './styles/graphics.css';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');

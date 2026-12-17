@@ -139,6 +139,7 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
     depthWrite: false,
     depthTest: false,
     blending: AdditiveBlending,
+    premultipliedAlpha: true,
   });
 
   const points = new Points(geometry, material);
@@ -219,6 +220,14 @@ export function createField(canvas: HTMLCanvasElement, options: FieldOptions): F
     const vh = window.innerHeight;
     morphTarget = Math.min(Math.max((vh * 1.05 - rect.top) / (vh * 0.95), 0), 1);
     fadeTarget = Math.min(Math.max(rect.bottom / (vh * 0.55), 0), 1);
+    // Behind the projects it steps back, so it never competes with what they say.
+    const hero = document.getElementById('top')?.getBoundingClientRect();
+    if (hero) {
+      const past = Math.min(Math.max((vh * 0.55 - hero.bottom) / (vh * 0.5), 0), 1);
+      fadeTarget *= 1 - 0.68 * past * (1 - morphTarget);
+      // On a narrow screen the body sits squarely behind the name, so it dims there too.
+      if (!wide()) fadeTarget *= 1 - 0.45 * (1 - morphTarget);
+    }
   }
   readScroll();
 

@@ -27,10 +27,12 @@ npm run preview    # serve dist/ on http://localhost:4173
 | `src/content/` | Every fact the site states: identity, links, projects, experience, skills, education. Edit here to update the site. |
 | `src/content/services.ts` | The services page: packages, process and principles. Set a package's `price` to show it; until then the page says each job gets a fixed quote. |
 | `src/demos/` | The logic behind the two services demos (inbox triage, invoice capture), with their made-up sample data |
+| `src/motion/` | Motion graphics: the maths they share, the dots behind the name, and the Ultron Capture scene, drawn from the time alone |
 | `src/routes.ts` | Pages, their titles and descriptions, and the home page sections |
 | `src/styles/tokens.css` | Colour, gradient, type, spacing and motion tokens |
 | `src/styles/theme.css` | Where the gradient is applied, plus the mobile shelf and early-project cards |
 | `src/styles/shell.css` | Layout and components |
+| `public/og.jpg` | The card shown when the site is shared; `npm run og` redraws it after a change of name or role |
 | `media-src/icons/` | App icons; `npm run icons` writes them to `public/icons/` |
 | `scripts/prerender.mjs` | Writes static HTML per route, `404.html` and `sitemap.xml` |
 | `tests/` | Content integrity tests and the browser smoke test |

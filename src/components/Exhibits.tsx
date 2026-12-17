@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useState } from 'react';
 import { genesis, ultronCapture, velocityShift } from '../content/exhibits';
 import {
   early,
@@ -10,6 +10,7 @@ import {
   projects,
   workIndex,
 } from '../content/projects';
+import { CaptureScene } from './CaptureScene';
 import { ExternalLink } from './ExternalLink';
 import { Picture } from './Picture';
 
@@ -128,7 +129,12 @@ export function VelocityExhibit() {
         <div className="film__stage">
           <ul className="film__track" role="list" aria-label="Frames from Velocity: Shift">
             {velocityShift.frames.map((f, i) => (
-              <li key={f.media} className="film__frame tilt" data-tilt>
+              <li
+                key={f.media}
+                className="film__frame tilt"
+                data-tilt
+                style={{ '--i': i } as CSSProperties}
+              >
                 <Picture
                   name={f.media}
                   alt={f.alt}
@@ -139,6 +145,11 @@ export function VelocityExhibit() {
               </li>
             ))}
           </ul>
+          <div className="film__progress" aria-hidden="true">
+            {velocityShift.frames.map((f) => (
+              <span key={f.media} />
+            ))}
+          </div>
         </div>
       </div>
       <div className="exhibit__body">
@@ -173,9 +184,13 @@ export function GenesisExhibit() {
         ))}
       </div>
       <div className="exhibit__body">
-        <ol className="pipeline" aria-label="How the Genesis world runs">
-          {genesis.pipeline.map((step) => (
-            <li key={step.name} className="pipeline__step reveal">
+        <ol className="pipeline pipeline--flow" aria-label="How the Genesis world runs">
+          {genesis.pipeline.map((step, i) => (
+            <li
+              key={step.name}
+              className="pipeline__step reveal"
+              style={{ '--i': i } as CSSProperties}
+            >
               <span className="pipeline__name">{step.name}</span>
               <span className="pipeline__role">{step.role}</span>
             </li>
@@ -191,79 +206,18 @@ export function GenesisExhibit() {
   );
 }
 
-/** Decorative: entries joining into a graph. Positions are fixed, not data. */
-const graphNodes = [
-  [60, 150, 7],
-  [150, 70, 10],
-  [170, 210, 6],
-  [270, 140, 14],
-  [360, 60, 7],
-  [380, 230, 9],
-  [470, 150, 8],
-  [560, 80, 6],
-  [570, 220, 10],
-  [660, 140, 7],
-] as const;
-const graphEdges = [
-  [0, 1],
-  [0, 2],
-  [1, 3],
-  [2, 3],
-  [3, 4],
-  [3, 5],
-  [3, 6],
-  [4, 7],
-  [5, 8],
-  [6, 7],
-  [6, 8],
-  [8, 9],
-  [7, 9],
-] as const;
-
 export function UltronExhibit() {
   const p = project('ultron-capture');
+  const [step, setStep] = useState(0);
   return (
     <Shell slug="ultron-capture" room={ultronCapture.room} className="exhibit--ultron">
-      <div className="graph lit-border" data-spot aria-hidden="true">
-        <img className="graph__icon" src={ultronCapture.icon} alt="" width={96} height={96} />
-        <svg viewBox="0 0 720 290" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <defs>
-            <linearGradient id="graph-stroke" gradientUnits="userSpaceOnUse" x1="0" x2="720">
-              <stop offset="0" stopColor="#7c6cff" />
-              <stop offset="0.55" stopColor="#ff5fa8" />
-              <stop offset="1" stopColor="#ffb057" />
-            </linearGradient>
-          </defs>
-          {graphEdges.map(([a, b], i) => (
-            <line
-              key={`${a}-${b}`}
-              className="graph__edge"
-              style={{ '--i': i } as CSSProperties}
-              pathLength={1}
-              x1={graphNodes[a][0]}
-              y1={graphNodes[a][1]}
-              x2={graphNodes[b][0]}
-              y2={graphNodes[b][1]}
-            />
-          ))}
-          {graphNodes.map(([x, y, r], i) => (
-            <circle
-              key={`${x}-${y}`}
-              className="graph__node"
-              style={{ '--i': i } as CSSProperties}
-              cx={x}
-              cy={y}
-              r={r}
-            />
-          ))}
-        </svg>
-      </div>
+      <CaptureScene icon={ultronCapture.icon} onStep={setStep} />
       <div className="exhibit__body">
         <ol className="pipeline pipeline--4" aria-label="How a capture moves through Ultron">
-          {ultronCapture.pipeline.map((step) => (
-            <li key={step.name} className="pipeline__step reveal">
-              <span className="pipeline__name">{step.name}</span>
-              <span className="pipeline__role">{step.role}</span>
+          {ultronCapture.pipeline.map((s, i) => (
+            <li key={s.name} className="pipeline__step reveal" data-active={i === step}>
+              <span className="pipeline__name">{s.name}</span>
+              <span className="pipeline__role">{s.role}</span>
             </li>
           ))}
         </ol>

@@ -106,8 +106,7 @@
     width: 100%;
     fill: currentColor;
     font-family: var(--font-data);
-    font-size: 8.2px;
-    letter-spacing: 0.12em;
+    font-size: 7px;
     text-transform: uppercase;
   }
   .scroll-badge__arrow {
