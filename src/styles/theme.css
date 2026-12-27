@@ -328,6 +328,9 @@
     .shelf__grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    #project-data .shelf__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .app-card,
   .early-card {
@@ -359,6 +362,9 @@
     gap: var(--space-4);
     align-items: start;
     padding: var(--space-5);
+  }
+  .app-card--plain {
+    grid-template-columns: minmax(0, 1fr);
   }
   .app-card__icon {
     width: 4.5rem;

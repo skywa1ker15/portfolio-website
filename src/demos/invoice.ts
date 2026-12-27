@@ -92,7 +92,9 @@ function labelled(lines: string[], label: RegExp, exclude?: RegExp): number | nu
 
 function lineItem(line: string): LineItem | null {
   const m = line.match(
-    new RegExp(String.raw`^\s*(.+?)\s{2,}(\d+(?:[.,]\d+)?)\s+(${moneyToken})\s+(${moneyToken})\s*$`),
+    new RegExp(
+      String.raw`^\s*(.+?)\s{2,}(\d+(?:[.,]\d+)?)\s+(${moneyToken})\s+(${moneyToken})\s*$`,
+    ),
   );
   if (!m) return null;
   const [, description = '', qtyText = '', unitText = '', amountText = ''] = m;
@@ -119,7 +121,9 @@ export function extractInvoice(text: string): Extracted {
   );
   const dateLine = nonEmpty.find((l) => /\b(invoice\s+)?date\b/i.test(l) && !/due/i.test(l));
   const dueLine = nonEmpty.find((l) => /\bdue\b/i.test(l) && parseDate(l));
-  const vatNo = text.match(/\bVAT\s*(?:reg(?:istration)?\.?\s*)?(?:no\.?|number|#)\s*:?\s*(4\d{9})\b/i);
+  const vatNo = text.match(
+    /\bVAT\s*(?:reg(?:istration)?\.?\s*)?(?:no\.?|number|#)\s*:?\s*(4\d{9})\b/i,
+  );
 
   const items = lines
     .filter((l) => !summaryLine.test(l))

@@ -80,6 +80,60 @@ export interface MobileApp {
   source?: string;
 }
 
+export interface DataProject {
+  slug: string;
+  name: string;
+  /** What was measured, taken from the repository's own report. */
+  result: string;
+  summary: string;
+  built: string;
+  source: string;
+}
+
+/** Machine learning and IT work. Results were measured on 27 Dec 2026 and can be re-run. */
+export const dataSlug = 'data';
+export const dataTitle = 'Machine learning and IT';
+export const dataStatus = 'Every figure can be reproduced from the code';
+
+export const dataProjects: DataProject[] = [
+  {
+    slug: 'ticket-classifier',
+    name: 'Support ticket classifier',
+    result: '91.6% accuracy across 77 topics',
+    summary:
+      'Works out what a customer is asking about and passes unclear tickets to a person. I replaced the first dataset after showing its labels were random.',
+    built: 'Python, scikit-learn, Streamlit',
+    source: 'https://github.com/skywa1ker15/Support_Ticket_Classification',
+  },
+  {
+    slug: 'sales-forecasting',
+    name: 'Sales forecasting',
+    result: 'Tested over five 30-day periods',
+    summary:
+      'Forecasts a month of shop sales from a year of real orders. Finding and fixing a data leak showed that a simple average narrowly beats XGBoost here.',
+    built: 'Python, pandas, XGBoost',
+    source: 'https://github.com/skywa1ker15/sales-forecasting-ml',
+  },
+  {
+    slug: 'cv-screening',
+    name: 'CV screening',
+    result: 'Ranks CVs and names the skill gaps',
+    summary:
+      'Scores CVs against a job description and lists which required skills each one has and is missing. Built to help a person decide, not to reject anyone.',
+    built: 'Python, scikit-learn, pandas',
+    source: 'https://github.com/skywa1ker15/resume-screening-system',
+  },
+  {
+    slug: 'ticketflow',
+    name: 'TicketFlow',
+    result: 'IT service desk with SLA timers',
+    summary:
+      'Logs, prioritises and tracks support requests, with a time limit for each priority, an overdue queue, notes and a read-only API.',
+    built: 'Python, Flask, SQLite',
+    source: 'https://github.com/skywa1ker15/ticketflow',
+  },
+];
+
 /** Android apps and games, shown briefly: none is on Google Play yet. */
 export const mobileSlug = 'mobile';
 export const mobileTitle = 'Mobile apps and games';
@@ -157,6 +211,12 @@ export const workIndex: { slug: string; name: string; tagline: string; state: st
     tagline: p.tagline,
     state: p.live ? 'Live' : 'Complete',
   })),
+  {
+    slug: dataSlug,
+    name: dataTitle,
+    tagline: `${dataProjects.length} projects in Python`,
+    state: 'Complete',
+  },
   { slug: mobileSlug, name: mobileTitle, tagline: `${mobile.length} for Android`, state: 'Built' },
   ...early.map((e) => ({ slug: e.slug, name: e.name, tagline: e.status, state: 'Early' })),
 ];

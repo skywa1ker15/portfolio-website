@@ -2,7 +2,7 @@
 
 Personal portfolio of Rushil Byroo: AI and automation specialist, and builder of simulations, games and tools.
 
-Production: https://rushilbyroo.pages.dev (not yet deployed)
+Production: https://rushilbyroo.pages.dev
 
 ## Stack
 
