@@ -124,7 +124,7 @@ try {
   const sv = await browser.newPage({ viewport: viewports[2] });
   const svErrors = [];
   sv.on('pageerror', (e) => svErrors.push(e.message));
-  await sv.goto(`${BASE}/services`, { waitUntil: 'networkidle' });
+  await sv.goto(`${BASE}/services/`, { waitUntil: 'networkidle' });
   check((await sv.title()).startsWith('AI automation'), 'services: has its own title');
   check((await sv.locator('h1').count()) === 1, 'services: exactly one h1');
   await sv.getByRole('button', { name: /Grace/ }).click();
