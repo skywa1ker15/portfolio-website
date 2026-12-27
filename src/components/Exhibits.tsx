@@ -1,6 +1,10 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { genesis, ultronCapture, velocityShift } from '../content/exhibits';
 import {
+  dataProjects,
+  dataSlug,
+  dataStatus,
+  dataTitle,
   early,
   mobile,
   mobileSlug,
@@ -277,6 +281,50 @@ export function UltronExhibit() {
   );
 }
 
+/** Machine learning and IT work: what was measured, then what it is. */
+export function DataShelf() {
+  return (
+    <article
+      id={`project-${dataSlug}`}
+      className="exhibit shelf"
+      style={{ '--room': '#58d6a4' } as CSSProperties}
+      aria-labelledby="data-title"
+    >
+      <div className="exhibit__light" aria-hidden="true" />
+      <header className="exhibit__head">
+        <p className="exhibit__index data">
+          {String(projects.length + 1).padStart(2, '0')} / {dataProjects.length} in Python
+        </p>
+        <h3 id="data-title" className="exhibit__name exhibit__name--small">
+          <span className="mask">
+            <span className="mask__inner">{dataTitle}</span>
+          </span>
+        </h3>
+        <p className="status data">
+          <span className="status__dot" data-live="false" aria-hidden="true" />
+          {dataStatus}
+        </p>
+      </header>
+      <ul className="shelf__grid" role="list">
+        {dataProjects.map((d) => (
+          <li key={d.slug} className="app-card app-card--plain lit-border reveal" data-spot>
+            <div className="app-card__text">
+              <h4 className="app-card__name">{d.name}</h4>
+              <p className="app-card__kind data">{d.result}</p>
+              <p className="app-card__summary">{d.summary}</p>
+              <p className="app-card__built data">{d.built}</p>
+              <ExternalLink className="app-card__link" href={d.source}>
+                Source<span className="visually-hidden">: {d.name}</span>
+              </ExternalLink>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <NextLink slug={dataSlug} />
+    </article>
+  );
+}
+
 /** Android apps and games, kept brief: an icon, a line and what it is built with. */
 export function MobileShelf() {
   return (
@@ -289,7 +337,7 @@ export function MobileShelf() {
       <div className="exhibit__light" aria-hidden="true" />
       <header className="exhibit__head">
         <p className="exhibit__index data">
-          {String(projects.length + 1).padStart(2, '0')} / {mobile.length} for Android
+          {String(projects.length + 2).padStart(2, '0')} / {mobile.length} for Android
         </p>
         <h3 id="mobile-title" className="exhibit__name exhibit__name--small">
           <span className="mask">

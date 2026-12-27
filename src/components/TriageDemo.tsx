@@ -138,9 +138,7 @@ export function TriageDemo() {
                 </div>
                 <div>
                   <dt>Send to</dt>
-                  <dd>
-                    {result.unsure ? 'Front desk to check' : categories[result.label].route}
-                  </dd>
+                  <dd>{result.unsure ? 'Front desk to check' : categories[result.label].route}</dd>
                 </div>
                 {detailEntries.map(([key, value]) => (
                   <div key={key}>
@@ -180,10 +178,9 @@ export function TriageDemo() {
         </div>
       </div>
       <p className="demo__foot">
-        How it works: a naive Bayes text classifier trained in your browser on{' '}
-        {trainingSet.length} labelled sample messages for a made-up Durban plumbing business, plus
-        rules for urgency and for picking out details. A real build learns from your own past
-        emails.
+        How it works: a naive Bayes text classifier trained in your browser on {trainingSet.length}{' '}
+        labelled sample messages for a made-up Durban plumbing business, plus rules for urgency and
+        for picking out details. A real build learns from your own past emails.
       </p>
     </div>
   );

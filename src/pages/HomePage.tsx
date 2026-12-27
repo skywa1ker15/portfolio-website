@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { DotGlyph, type GlyphName } from '../components/DotGlyph';
 import {
+  DataShelf,
   EarlyProjects,
   GenesisExhibit,
   MobileShelf,
@@ -201,6 +202,7 @@ function Work() {
       <VelocityExhibit />
       <GenesisExhibit />
       <UltronExhibit />
+      <DataShelf />
       <MobileShelf />
       <EarlyProjects />
     </section>
@@ -345,8 +347,9 @@ function Contact() {
           is the quickest way to reach me.
         </p>
         <p className="contact__lead">
-          Run a small business? <Link to="/services">See the automation I build for small
-          businesses</Link>, with two demos you can try.
+          Run a small business?{' '}
+          <Link to="/services">See the automation I build for small businesses</Link>, with two
+          demos you can try.
         </p>
         {site.email && (
           <p className="contact__email">

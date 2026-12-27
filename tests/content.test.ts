@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { certifications, experience, skillGroups } from '../src/content/career';
-import { early, mobile, projects, workIndex } from '../src/content/projects';
+import { dataProjects, early, mobile, projects, workIndex } from '../src/content/projects';
 import { site } from '../src/content/site';
 import { homeSections, metaFor, routes } from '../src/routes';
 
@@ -18,6 +18,7 @@ describe('content integrity', () => {
       'velocity-shift',
       'genesis',
       'ultron-capture',
+      'data',
       'mobile',
       'dead-frequency',
       'low-ram-os',
@@ -56,6 +57,7 @@ describe('content integrity', () => {
     const hrefs = [
       ...site.links.map((l) => l.href),
       ...projects.flatMap((p) => p.links.map((l) => l.href)),
+      ...dataProjects.map((d) => d.source),
       ...mobile.flatMap((m) => (m.source ? [m.source] : [])),
     ];
     for (const href of hrefs) expect(href).toMatch(/^https:\/\/[^\s]+$/);
@@ -86,6 +88,7 @@ describe('content integrity', () => {
     const text = JSON.stringify({
       site,
       projects,
+      dataProjects,
       mobile,
       early,
       experience,

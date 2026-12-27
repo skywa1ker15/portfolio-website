@@ -54,7 +54,7 @@ export const skillGroups: SkillGroup[] = [
     name: 'Data and machine learning',
     side: 'professional',
     skills: ['Python', 'Pandas', 'NumPy', 'Scikit-learn', 'Machine learning', 'NLP'],
-    evidence: [],
+    evidence: ['data'],
   },
   {
     name: 'Analytics and reporting',
@@ -72,7 +72,7 @@ export const skillGroups: SkillGroup[] = [
     name: 'IT and support',
     side: 'professional',
     skills: ['Technical troubleshooting', 'Remote support', 'Microsoft 365', 'Git and GitHub'],
-    evidence: [],
+    evidence: ['data'],
   },
   {
     name: 'Software and simulation',
